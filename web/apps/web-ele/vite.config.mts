@@ -35,12 +35,12 @@ export default defineConfig(async () => {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/basic-api/, ''),
             // mock代理目标地址
-            target: 'http://localhost:8000',
+            target: 'http://localhost:8002',
             ws: true,
           },
           '/ws': {
             changeOrigin: true,
-            target: 'ws://localhost:8000',
+            target: 'ws://localhost:8002',
             ws: true,
           },
         },
