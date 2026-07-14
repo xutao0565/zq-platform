@@ -671,3 +671,151 @@ $ pnpm check:type       # 210 errors（较 212 减少 2）
 3. **递归组件的循环是合理的**：互递归渲染（如嵌套子表单）是 Vue 合法模式，`defineAsyncComponent` 能打破运行时静态循环但 scanner 仍报告；不应为消除 scanner 告警而做侵入性重构
 4. **scanner 保守性**：`circular-dependency-scanner` 追踪静态 + 动态 import，对纯类型循环（`import type`）也报告；评估循环危害时应区分类型循环（运行时无害）与值循环
 
+
+
+---
+
+## 六次修复：已移除功能残留清理（方向 A）+ 高难度 TS 错误批次
+
+> 修复时间: 2026-07-14
+> 触发: 第 5 次修复后剩余 59 个 TS 错误，按模式分组推进
+
+### 背景
+
+第 5 次修复（循环依赖治理）后，剩余错误集中在高难度类型问题：回调参数隐式 any、noUncheckedIndexedAccess、接口不满足 Record 约束、tiptap Editor 身份冲突、form-modal 的 Recordable 与具体 Input 不匹配、vxe locale 类型不兼容等。此外，项目存在多处"功能移除但未清理"的残留（draw/whiteboard、workflow、agent、ModelConfigForm、AI 生成 SQL），需按既定方向 A 处理。
+
+### 成果
+
+| 指标 | 修复前 | 修复后 |
+|---|---|---|
+| TS 错误总数 | 59 | **0** |
+| 涉及文件 | - | 37 |
+
+### 方向 A：已移除功能残留清理
+
+延续 SchemaConfigDialog 的处理方式：**清理失效引用 + 保留入口友好提示 + 注释记录恢复步骤**。
+
+| 功能 | 处理 | 文件 |
+|---|---|---|
+| `zq-draw` / `zq-whiteboard` 编辑器块 | NodeView 重写为"功能开发中"占位 + 删除按钮，保留扩展注册与 slash 命令 | `DrawBlockComponent.vue`、`WhiteboardBlockComponent.vue` |
+| workflow 发起流程 | 移除 `WorkflowListItem` 类型 + `getWorkflowsByFormApi`/`startWorkflowApi` 调用 + 标题弹窗，"发起流程"按钮点击改为 ElMessage 友好提示 | `FormDataDialog.vue`、`FormDataList.vue` |
+| agent 列表 | `getPublishedAgentsApi` 调用移除，选择器 `publishedAgents` 定义为空数组，ZqIconPicker 回退默认图标 | `list-design.vue` |
+| ModelConfigForm | 缺失组件引用移除，v-else div 改为"模型配置功能开发中"占位 | `system-config/index.vue` |
+| AI 生成 SQL | `handleAiGenerate` 函数（未定义）改为 ElMessage 友好提示 | `data-source-editor-modal.vue` |
+
+新增 i18n 文案（3 语言 × 多 key）：
+- `zq-editor.draw.developing` / `zq-editor.whiteboard.developing`
+- `form-manager.listDesign.workflowDeveloping` / `agentDeveloping`
+- `system-config.modelConfigDeveloping`
+- `data-source.aiGenerateDeveloping`
+
+### 高难度 TS 错误清理（59 个）
+
+按修复模式分组：
+
+| 模式 | 数量 | 修复方式 |
+|---|---|---|
+| 空值安全（TS2532/TS18048） | 18 | `noUncheckedIndexedAccess` 索引判空、可选链、tiptap `schema.nodes.paragraph` 判空 |
+| 回调类型（TS2322） | ~15 | 回调参数加 `null`、`val` 拓宽为 `boolean \| number \| string` |
+| fixed 枚举（TS2322） | 6 | 源头 `types.ts` 用 `Omit<Column,'fixed'> & {fixed?: 'left'\|'right'\|boolean}` 放宽 |
+| Recordable→Input（TS2345） | 6 | form-modal `as XxxCreateInput` 断言 + import 类型 |
+| 类型缺字段 | 5 | role `data_scope`、MenuTreeNode `hasChild`、SmartTableItem `cover/emoji`、TableConfig.meta `schemaRaw`、DataSourceParamConfig.type `date/datetime` |
+| ElMessage type（TS2322） | 3 | `getMethodColor` 去 `''`、PUT 改 `'primary'` |
+| User.is_active（TS2741） | 3 | 改可选（活代码无直接用法，user-avatar 相关用法在注释里） |
+| Record 遮蔽（TS2315） | 1 | table.ts `Record<string,SummaryAggregation>` 改 `{[key:string]:SummaryAggregation}`（同名 interface 遮蔽内置） |
+| zq-table 类型 | 3 | `as T[]`/`as number[]`/Store 断言（DeepPartial 泛型、interface 不满足 Record 约束） |
+| tiptap Editor（TS2345） | 1 | 两 tiptap 包 pnpm 实例身份不同，`as Editor` 断言 |
+| vxe LocaleType（TS2345/7053） | 3 | LocaleType 含 `'auto'`/`'zh-TW'`，映射非 `'en-US'` → `'zh-CN'` |
+| 其他（locales/use-vben-form/FormEditorContent） | 3 | merged 标 `Record<string,any>`、srcVal 断言；ExtendedFormApi 改从 form-api import；Number() 化 |
+
+### 诚实说明：类型断言的取舍
+
+本轮部分修复用了 `as` 类型断言，这是务实选择，根因是项目架构层面的类型不严谨：
+
+1. **Vben form `getValues()` 返回 `Recordable`，但 `createXxxApi` 期望具体 Input**（6 处 form-modal 用 `as`）—— 真正修复需重构 API 层（让 createApi 接受 form values 类型）
+2. **`zq-table` 列类型用了 element-plus `Column` 但实际渲染 vxe**（源头 Omit 放宽）—— 真正修复需把列类型换成 vxe 的
+3. **`ZqTableProps`（interface）不满足 `Store<T extends Record<string,any>>` 约束**（`as unknown as Store<Record<...>>`）—— 真正修复需 interface 加索引签名
+4. **两 tiptap 包 pnpm 实例身份不同**（`as Editor`）—— 真正修复需 pnpm dedupe 配置或统一包版本
+
+这些断言不改变运行时行为，但绕过了类型检查。记录在案，后续架构重构时可根治。
+
+---
+
+## 七次修复：既有单测失败修复
+
+> 修复时间: 2026-07-14
+> 触发: 第 6 次修复后跑单测，发现 2 个既有失败
+
+### 背景
+
+第 6 次修复后（59→0），跑 `pnpm test:unit` 验证，发现 2 个单测失败。**两个失败都是既有问题**（和本次 TS 优化改动无关）：
+
+1. **`config.test.ts` snapshot** - snapshot 记录的是 Vben Admin 原版默认值（defaultHomePath=/analytics, companyName=Vben），但 ZQ-Platform 已定制（/page-render/main_home, ZQ-Platform, 安徽华川, 2025, 新增 loginOnly/policeIcp）。是项目历史定制未更新 snapshot。
+2. **`page.test.ts:59` contentClass 测试** - 测试 `wrapper.find('.p-4')`，但 `page.vue` 模板第 89 行内容 div 类是 `'h-full page-content-scroll' + contentClass + 'rounded-[8px]'`，**没有 `.p-4`**。是测试假设错误（既有的）。
+
+### 修复
+
+| 失败 | 修复 | 文件 |
+|---|---|---|
+| `config.test.ts` snapshot 不匹配 | `pnpm test:unit -u` 更新 snapshot（反映 ZQ-Platform 定制值） | `__snapshots__/config.test.ts.snap` |
+| `page.test.ts:59` 找错选择器 | `.p-4` → `.custom-class`（测试传 contentClass='custom-class'，应该用这个找） | `page.test.ts` |
+
+### 验证
+
+```bash
+$ pnpm test:unit
+✓ Test Files  34 passed (34)
+✓ Tests       287 passed (287)
+✓ Snapshots   1 updated
+```
+
+### 经验补充
+
+1. **snapshot 要跟着定制走** - ZQ-Platform 基于 Vben Admin 做定制时，Vben 的 snapshot 测试需要同步更新，否则每次依赖更新都会触发 snapshot mismatch。建议：定制后主动跑一次 `-u` 更新 snapshot，并把 snapshot 文件纳入 code review。
+2. **测试选择器要对准真实 DOM** - `wrapper.find('.p-4')` 这种硬编码类选择器，组件重构时容易失效。建议：优先用 `data-testid` 属性，或用组件实际渲染的类（如 `.custom-class`）。
+3. **单测失败要区分"既有" vs "引入"** - 跑测试前 git stash 当前改动对比，能快速定位失败是谁引入的。本次两个失败 git stash 对比后确认是既有问题，避免了错误归因。
+
+---
+
+## 最终状态
+
+### 本次会话累计成果
+
+| 指标 | 起点 | 第 1 commit `13bee2b` | 第 2 commit `5da8746` | 改善 |
+|---|---|---|---|---|
+| TS 错误 | 146 | 59 | **0** | **-100%** |
+| 单测 | 285/287（2 既有失败） | 同 | **287/287** ✓ | **+2** |
+| 循环依赖 | 5（1 有意） | 同 | 同 | 保持 |
+| 生产 build | - | - | **成功** ✓ | - |
+
+### 验证全过
+
+- ✅ `pnpm check:type`: 0 错误（vue-tsc EXIT=0）
+- ✅ `pnpm build`: 11/11 tasks, 39s
+- ✅ `pnpm test:unit`: 287/287 passed
+- ✅ `eslint` 关键运行时文件: 0 error
+
+### 改动规模
+
+- **159 文件改动**（122 + 37）
+- 方向 A 功能清理 × 6（draw/whiteboard/workflow/agent/ModelConfigForm/AI 生成 SQL）
+- 高难度 TS 错误 × 59（按模式分组）
+- 既有测试修复 × 2
+
+### 剩余优化任务（按 phase3 路线图）
+
+1. **P0 大文件拆分**（影响可维护性最大）：
+   - `form-design/AttributePanel.vue` (6358 行)
+   - `dashboard-design/AttributePanel.vue` (6415 行)
+   - `form-design/PreviewItem.vue` (3291 行)
+2. **P1 状态管理拆分**：`dashboardDesignStore` (1718) / `formDesignStore` (785)
+3. **P2 any 类型清理**：~1196 处 any（渐进式，长期任务）
+4. **代码重复消除**：form-design 和 dashboard-design 提取公共组件（预计省 ~1450 行）
+
+### 风险提示
+
+本轮部分修复用了 `as` 类型断言（见六次修复"诚实说明"）。这些断言是架构问题的临时绕行，长期需重构：
+- form API 层让 createXxxApi 接受 Vben form values 类型
+- zq-table 列类型从 element-plus `Column` 换成 vxe 的
+- Store 泛型约束放宽（或 interface 加索引签名）
+- tiptap 包版本统一（避免 pnpm 多实例）
