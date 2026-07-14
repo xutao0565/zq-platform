@@ -6,11 +6,11 @@ export namespace RegionApi {
     return requestClient.get('/api/core/regions/provinces');
   }
 
-  export function createProvince(data: any) {
+  export function createProvince(data: Record<string, unknown>) {
     return requestClient.post('/api/core/regions/provinces', data);
   }
 
-  export function updateProvince(id: string, data: any) {
+  export function updateProvince(id: string, data: Record<string, unknown>) {
     return requestClient.put(`/api/core/regions/provinces/${id}`, data);
   }
 
@@ -25,11 +25,11 @@ export namespace RegionApi {
     });
   }
 
-  export function createCity(data: any) {
+  export function createCity(data: Record<string, unknown>) {
     return requestClient.post('/api/core/regions/cities', data);
   }
 
-  export function updateCity(id: string, data: any) {
+  export function updateCity(id: string, data: Record<string, unknown>) {
     return requestClient.put(`/api/core/regions/cities/${id}`, data);
   }
 
@@ -44,11 +44,11 @@ export namespace RegionApi {
     });
   }
 
-  export function createArea(data: any) {
+  export function createArea(data: Record<string, unknown>) {
     return requestClient.post('/api/core/regions/areas', data);
   }
 
-  export function updateArea(id: string, data: any) {
+  export function updateArea(id: string, data: Record<string, unknown>) {
     return requestClient.put(`/api/core/regions/areas/${id}`, data);
   }
 
@@ -63,11 +63,11 @@ export namespace RegionApi {
     });
   }
 
-  export function createStreet(data: any) {
+  export function createStreet(data: Record<string, unknown>) {
     return requestClient.post('/api/core/regions/streets', data);
   }
 
-  export function updateStreet(id: string, data: any) {
+  export function updateStreet(id: string, data: Record<string, unknown>) {
     return requestClient.put(`/api/core/regions/streets/${id}`, data);
   }
 
@@ -82,11 +82,11 @@ export namespace RegionApi {
     });
   }
 
-  export function createVillage(data: any) {
+  export function createVillage(data: Record<string, unknown>) {
     return requestClient.post('/api/core/regions/villages', data);
   }
 
-  export function updateVillage(id: string, data: any) {
+  export function updateVillage(id: string, data: Record<string, unknown>) {
     return requestClient.put(`/api/core/regions/villages/${id}`, data);
   }
 

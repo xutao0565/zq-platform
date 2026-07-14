@@ -1,4 +1,6 @@
 import type { PaginatedResponse } from './base-types';
+import type { MenuTreeNode } from './menu';
+import type { Permission } from './permission';
 
 import { requestClient } from '#/api/request';
 
@@ -72,7 +74,7 @@ export interface RoleUser {
 }
 
 export interface MenuPermissionTree {
-  menu_tree: any[];
+  menu_tree: MenuTreeNode[];
   permission_tree: any[];
   selected_menu_ids: string[];
   selected_permission_ids: string[];
@@ -222,7 +224,7 @@ export async function updateRoleMenusPermissionsApi(
  */
 export async function getRoleMenusApi(roleId: string, applicationId?: string) {
   return requestClient.get<{
-    menu_tree: any[];
+    menu_tree: MenuTreeNode[];
     selected_menu_ids: string[];
   }>(`/api/core/role/${roleId}/menus`, {
     params: applicationId ? { applicationId } : undefined,
@@ -235,7 +237,7 @@ export async function getRoleMenusApi(roleId: string, applicationId?: string) {
 export async function getMenuPermissionsApi(roleId: string, menuId: string) {
   return requestClient.get<{
     menu_id: string;
-    permissions: any[];
+    permissions: Permission[];
   }>(`/api/core/role/${roleId}/menu/${menuId}/permissions`);
 }
 

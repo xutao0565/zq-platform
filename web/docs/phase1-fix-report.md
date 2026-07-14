@@ -908,10 +908,149 @@ Phase 3 路线图包含大文件拆分（P0）、状态管理拆分（P1）、an
 
 ---
 
+## 九次修复：Phase 3 P1 actions 纯函数提取（保守方案）
+
+> 修复时间: 2026-07-14
+> 触发: Phase 3 P1 Store actions 拆分；经评估选定"保守纯函数提取"深度
+
+### 背景
+
+P1 类型提取（八次修复）完成后，路线图建议把 store 的 actions 按分组拆到独立文件
+（`actions/field-actions.ts` 等）。但 setup store 的 actions 是闭包，捕获 store 内部
+响应式状态，无法简单"剪切"到别的文件，必须用 factory 模式（`createXxxActions(deps)`）
+穿状态，或只提取**不依赖响应式**的纯函数。
+
+### 决策过程
+
+| 候选 | 评估 | 结论 |
+|---|---|---|
+| factory 模式拆分（两 store 都拆） | 代码库无此先例；加接线样板；dashboardDesignStore(437行)紧耦合 `dashboardConfig` 无干净缝；formDesignStore 无校验 action（路线图 `validation-actions.ts` 是臆想） | 否决 |
+| 保守纯函数提取 | 匹配八次修复的"提取到兄弟文件+re-export"先例；行为等价；无单测也能保证安全 | **采纳** |
+
+### 实施
+
+**新建 `components/form-design/store/tree-utils.ts`**（113 行）：
+提取 3 个不依赖响应式状态的纯树操作函数（**原样搬运，不改实现/类型**）：
+- `findItemAndList(id, items)` - 递归查找组件及所在列表（去掉耦合 `formConf` 的默认参数，`items` 改必传）
+- `deleteItemFromList(items, id)` - 递归删除（已纯）
+- `cloneComponent(origin)` - 深拷贝并重生成 id/field（含嵌套 `generateIds`，用 `uuidv4`）
+
+**改 `formDesignStore.ts`**（592 -> 495 行，**-16%**）：
+- import 3 函数；删除本地定义（含 `cloneComponent` 内嵌 `generateIds`）
+- 移除不再使用的 `uuid` import
+- 4 处 `findItemAndList` 顶层调用显式传 `formConf.value.items`（原依赖默认参数）
+- `return { ... cloneComponent ... }` 保留 -> 指向 import，`store.cloneComponent(...)` 行为不变
+
+**不改**：
+- `dashboardDesignStore.ts`（437 行 + 紧耦合，无可提取纯函数，强拆负收益）
+- `types.ts`（八次修复产物）
+- 9 个消费方文件（均走 `useFormDesignStore` hook，公共 API 不变）
+- `cloneComponent` 的 `any` 类型（收紧属 P2 any 清理，不在本次范围）
+
+### 兼容性验证
+
+- `cloneComponent` 外部使用点（MaterialPanel.vue L55/205、FieldPanel.vue L362/464、AttributePanel.vue L1802）均通过 `store.cloneComponent(...)` -> 提取后继续 return 即兼容 ✓
+- `findItemAndList` / `deleteItemFromList` 不在 store return 中，纯内部 ✓
+- 无单测直接覆盖此 store；安全网 = typecheck + test:unit + build
+
+### 验证结果
+
+| 检查项 | 结果 |
+|---|---|
+| `pnpm check:type` | ✅ 0 错误（16.8s） |
+| `pnpm test:unit` | ✅ 287/287 passed |
+| `pnpm build` | ✅ 11/11 successful（27.6s） |
+
+### 诚实说明
+
+**lint 的 5 个 error 均为既有模式，非本次引入**（已用 `git show HEAD` 核实）：
+- `no-non-null-assertion`（`!`）：`ids[i]!`/`list[index]!`/`items[index]!` 在 HEAD 版本就存在（setActive/moveItem/findItemAndList）
+- `unicorn/prefer-structured-clone`（`JSON.parse(JSON.stringify())`）：cloneComponent 既有写法，dashboardDesignStore 同样大量使用
+
+按"精准修改 + 匹配现有风格"原则**未顺手改**：改 `JSON.parse` 会与 5+ 处其他 clone 不一致；改 `!` 需 null-check 重构属范围蔓延。建议在专门的 P2 lint pass 统一处理（全仓库 `!` 与 JSON-clone 模式）。
+
+### 经验总结
+
+1. **setup store actions 不能简单剪切**：闭包捕获响应式状态，提取要么 factory（穿状态、加样板、无先例），要么只提纯函数。优先纯函数。
+2. **小文件不值得 factory 拆分**：dashboardDesignStore 已 437 行，强拆成 widget/history/config-actions 只会加接线样板不降复杂度，是负收益。
+3. **路线图需对照实际代码**：路线图臆想的 `validation-actions.ts` 实际无对应代码（store 无校验 action）。规划应基于真实结构而非想当然。
+4. **re-export 保公共 API**：`cloneComponent` 被 3 个消费方通过 `store.cloneComponent` 使用，提取到 tree-utils 后继续在 store return 里返回，零改动兼容。
+
+---
+
+## 十次修复：Phase 3 P2 any 清理（API 层批次）
+
+> 修复时间: 2026-07-14
+> 触发: Phase 3 P2 any 类型清理；按路线图"每次处理一个模块"，先做最结构化的 API 层
+
+### 原则
+
+any 清理**证据驱动**，不机械替换：
+- 只在**有真实类型证据**时替换（已有 interface/消费方已暴露字段形状）
+- 真正动态数据保留 `any`（改 `unknown` 只是把问题推给消费方）：SQL 执行结果、文档内容、redis 值、服务器监控数据
+- 不臆造字段必填性、不改无关消费方
+
+### 实施（4 文件）
+
+| 文件 | any 前->后 | 改动 | 证据来源 |
+|---|---|---|---|
+| `api/core/region.ts` | 10->0 | 10 处 CRUD `data: any` -> `Record<string, unknown>` | 消费方传 Vben form `values`（Recordable），可赋值 |
+| `api/core/role.ts` | 4->1 | `menu_tree`->`MenuTreeNode[]`（2 处）、`permissions`->`Permission[]` | `MenuTreeNode`(menu.ts:48)、`Permission`(permission.ts:8) 已存在 |
+| `api/core/permission.ts` | 2->1 | 新增 `RouteInfo` 接口；`batchCreatePermissionsFromRoutesApi` 的 `routes` 参数用它 | 消费方 auto-generate-modal.vue L76-84 已暴露字段 |
+| `api/core/file.ts` | 4->3 | `onUploadProgress: (progressEvent: any)` 去掉注解，由 `requestClient.upload` 配置上下文推断为 `AxiosProgressEvent` | upload 配置类型 |
+
+**保留的 any**（有理由）：
+- `role.ts` `permission_tree: any[]`：树形结构，无消费方、无形状证据，不臆造 PermissionTreeNode
+- `permission.ts` `autoScanPermissionsApi.permissions`：无消费方
+- `permission.ts` `getAllRoutesApi` 返回 `any[]`：**回退**（见下方诚实说明）
+- `file.ts` 2 处 `[key: string]: any`（FileItem/StorageConfig index 签名）：后端模型 catch-all，改 `unknown` 有涟漪风险
+- `file.ts` `setFilePublic: Promise<any>`：**疑似死代码**（无消费方），按"不删无关死代码"保留并提一嘴
+
+### 诚实说明：getAllRoutesApi 回退
+
+初版把 `getAllRoutesApi` 返回类型化为 `RouteInfo[]`，typecheck 暴露消费方 `auto-generate-modal.vue` 报错：
+- 消费方自有 `RouteItem` 类型把 `method`/`operation_id`/`summary` 声明为**必填**
+- 但其代码用 `route.summary || route.operation_id` 做 fallback -- 说明字段**不一定存在**，消费方类型与代码自相矛盾
+- 若让 `RouteInfo` 把这些字段设为必填以迎合消费方，是**臆造字段必填性**（违背后端实际）
+
+按"不臆造 + 不改无关消费方"，**回退 `getAllRoutesApi` 返回为 `any[]`**，保留 `RouteInfo` 供 batch 参数使用（`RouteItem[]` 可赋值给 `RouteInfo[]`，安全）。这是类型化暴露消费方既有类型矛盾的典型案例，根治需后续单独对齐 `RouteItem`。
+
+### 验证结果
+
+| 检查项 | 结果 |
+|---|---|
+| `pnpm check:type` | ✅ 0 错误 |
+| `pnpm test:unit` | ✅ 287/287 passed |
+| `pnpm build` | ✅ 11/11 successful |
+| eslint（4 文件） | ✅ 0 error（1 个既有 jsdoc warning 非本次） |
+
+### 成果
+
+- **api/core any：68 -> 53（-15）**
+- 全仓库 any：~1146 -> ~1128
+- 新增 `RouteInfo` 接口（可复用）
+- 复用 `MenuTreeNode` / `Permission`（消除重复定义风险）
+
+### 经验总结
+
+1. **证据驱动而非机械替换**：region.ts `data: any` 改 `Record<string, unknown>`（有消费方佐证可赋值）；websocket.ts 服务器监控数据保留 `any`（真正动态）。盲目 `any`->`unknown` 会把 narrowing 负担推给消费方。
+2. **类型化会暴露消费方既有矛盾**：getAllRoutesApi 一旦类型化，立刻暴露 `RouteItem`（必填）与 `||` fallback（可选）的自相矛盾。这是 any 清理的"涟漪效应"--遇到时优先回退而非臆造，根治作为独立任务。
+3. **回调参数优先上下文推断**：`onUploadProgress` 的 progressEvent 去掉显式注解，由 upload 配置推断为 `AxiosProgressEvent`，比手写结构类型更准确（避免 nullable 逆变问题）且零 import。
+4. **死代码信号**：`setFilePublic` 无消费方，是"功能移除但清理未完成"的信号（与三次修复 SchemaConfigDialog 同类），已记录待后续确认是否删除。
+
+### 后续 P2 候选
+
+- `RouteItem`（auto-generate-modal.vue）与 `RouteInfo` 对齐，恢复 `getAllRoutesApi` 类型化
+- 确认 `setFilePublic` 是否可删
+- 其他 API 模块按同原则推进（data-source/stream-request 的动态数据保留，其余按证据清理）
+- components/ 层（545 处，最大）与 views/ 层（470 处）：按子模块渐进
+
+---
+
 ## 后续待办（Phase 3 路线图）
 
 > 更新时间: 2026-07-14
-> 状态: P1 完成，P0 部分完成，剩余任务待执行
+> 状态: P1 完成；P2 any 清理已启动（API 层批次完成）；P0 部分完成；剩余任务待执行
 
 ### 已完成
 
@@ -926,6 +1065,16 @@ Phase 3 路线图包含大文件拆分（P0）、状态管理拆分（P1）、an
 **提取内容**：
 - formDesignStore: 类型定义提取到 `store/types.ts`（211 行）
 - dashboardDesignStore: 类型 + 材料函数提取到 `store/types.ts`（165 行）+ `store/materials.ts`（1131 行）
+
+#### Phase 3 P1 actions 纯函数提取 ✅
+
+| 文件 | 改动前 | 改动后 | 减少 | 提取文件 |
+|---|---|---|---|---|
+| formDesignStore | 592 行 | 495 行 | -16% | `store/tree-utils.ts`（113 行） |
+| dashboardDesignStore | 437 行 | 437 行 | 不动 | - |
+
+**提取内容**：formDesignStore 的 3 个纯树操作函数（`findItemAndList`/`deleteItemFromList`/`cloneComponent`，不依赖响应式状态）。详见"九次修复"。
+**未拆 factory**：评估后否决（代码库无先例 + dashboardDesignStore 紧耦合无干净缝 + formDesignStore 无校验 action）。
 
 #### Phase 3 P0 部分完成 ✅
 
@@ -958,16 +1107,17 @@ Phase 3 路线图包含大文件拆分（P0）、状态管理拆分（P1）、an
 
 #### P1 Store actions 拆分（中优先级）
 
-| 任务 | 当前状态 | 预估工作量 | 拆分建议 |
-|---|---|---|---|
-| dashboardDesignStore actions | Store 主体 436 行 | 6-8 小时 | 提取 `actions/widget-actions.ts`（widget 增删改）、`actions/config-actions.ts`（配置导入导出）、`actions/history-actions.ts`（撤销重做） |
-| formDesignStore actions | Store 主体 592 行 | 4-6 小时 | 提取 `actions/field-actions.ts`（字段增删改）、`actions/form-actions.ts`（表单操作）、`actions/validation-actions.ts`（校验规则） |
+| 任务 | 状态 | 说明 |
+|---|---|---|
+| formDesignStore actions | ✅ 纯函数提取完成 | 592 -> 495 行（-16%），3 个纯树操作函数提取到 `tree-utils.ts`（详见"九次修复"） |
+| formDesignStore factory 拆分 | ⛔ 评估否决 | setup store actions 是闭包，factory 需穿状态+加样板；代码库无先例；无校验 action |
+| dashboardDesignStore actions | ⛔ 评估否决 | 437 行已足够小；actions 全紧耦合 `dashboardConfig` 无干净缝；强拆负收益 |
 
 #### P2 渐进式优化（低优先级，低风险）
 
 | 任务 | 当前状态 | 预估工作量 | 说明 |
 |---|---|---|---|
-| **any 类型清理** | ~1196 处 any | 20-30 小时 | 渐进式：每次处理一个模块（API 响应类型、事件处理、第三方库集成、动态数据） |
+| **any 类型清理** | ~1128 处（api/core 批次已完成 68->53） | 20-30 小时 | 渐进式证据驱动：见"十次修复"。下一批 components/ 或 views/ 子模块 |
 | **公共组件提取** | form-design + dashboard-design | 8-12 小时 | 提取 AttributePanelFramework, DataSourceConfigPanel, StyleConfigPanel, ConfigSection, useDataSourceLoader（预计省 ~1450 行） |
 | **MobileFormPreview 拆分** | 1490 行 | 4-6 小时 | 拆分为布局、渲染、交互 |
 | **FormItemWrapper 简化** | 1186 行 | 3-4 小时 | 提取校验、标签、帮助文本 |

@@ -61,6 +61,19 @@ export interface PermissionStats {
   type_counts: Record<string, number>;
 }
 
+/** API 路由信息（用于从路由批量生成权限） */
+export interface RouteInfo {
+  path: string;
+  method?: string;
+  name?: string;
+  code?: string;
+  summary?: string;
+  operation_id?: string;
+  permission_type?: number;
+  http_method?: number;
+  is_active?: boolean;
+}
+
 /**
  * 创建权限
  */
@@ -171,7 +184,7 @@ export async function getAllRoutesApi() {
  */
 export async function batchCreatePermissionsFromRoutesApi(data: {
   menu_id: string;
-  routes: any[];
+  routes: RouteInfo[];
 }) {
   return requestClient.post<{
     created: number;

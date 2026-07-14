@@ -149,7 +149,7 @@ async function uploadFile(
       source: source || undefined,
     },
     {
-      onUploadProgress: (progressEvent: any) => {
+      onUploadProgress: (progressEvent) => {
         if (onProgress && progressEvent.total) {
           const percentage = Math.round(
             (progressEvent.loaded * 100) / progressEvent.total,
