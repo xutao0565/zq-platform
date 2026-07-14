@@ -217,7 +217,7 @@ export class ZqTableApi<T extends Record<string, any> = any> {
 
   private syncStateToRefs() {
     if (this.state?.gridOptions?.data) {
-      this.tableData.value = this.state.gridOptions.data;
+      this.tableData.value = this.state.gridOptions.data as T[];
     }
     if (this.state?.gridOptions?.pagerConfig) {
       const { currentPage, pageSize, total } =

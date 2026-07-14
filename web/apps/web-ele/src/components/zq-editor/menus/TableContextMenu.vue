@@ -261,7 +261,9 @@ function clearCellContent() {
 
   if (sel instanceof CellSelection) {
     const tr = state.tr;
-    const emptyParagraph = state.schema.nodes.paragraph.create();
+    const paragraphType = state.schema.nodes.paragraph;
+    if (!paragraphType) return;
+    const emptyParagraph = paragraphType.create();
     sel.forEachCell((node: any, pos: number) => {
       tr.replaceWith(pos + 1, pos + node.nodeSize - 1, emptyParagraph);
     });
@@ -283,7 +285,9 @@ function clearCellContent() {
     const cellNode = $pos.node(cellDepth);
     const cellPos = $pos.before(cellDepth);
     const tr = st.tr;
-    const emptyParagraph = st.schema.nodes.paragraph.create();
+    const paragraphType = st.schema.nodes.paragraph;
+    if (!paragraphType) return;
+    const emptyParagraph = paragraphType.create();
     tr.replaceWith(cellPos + 1, cellPos + cellNode.nodeSize - 1, emptyParagraph);
     props.editor.view.dispatch(tr);
   }

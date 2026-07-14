@@ -67,7 +67,7 @@ export function useZqEditor({ props, emit }: UseZqEditorOptions) {
         emit('blur', event);
       },
       onCreate: ({ editor: e }) => {
-        _mouseoutCleanup = patchDragHandleMouseout(e);
+        _mouseoutCleanup = patchDragHandleMouseout(e as Editor);
         emit('ready', e);
       },
     });

@@ -449,7 +449,7 @@ function setData(data: Partial<FormEditorData>) {
     if (data.formConfig.labelPosition) {
       formDesignStore.formConf.labelPosition = data.formConfig.labelPosition;
     }
-    if (data.formConfig.size > 0) {
+    if (Number(data.formConfig.size) > 0) {
       formDesignStore.formConf.size = data.formConfig.size;
     }
     if (data.formConfig.formPadding !== undefined) {

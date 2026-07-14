@@ -104,7 +104,7 @@ function onOpenImageSelector() {
   });
 }
 
-async function onImageSelected(fileId: string | string[] | undefined) {
+async function onImageSelected(fileId: null | string | string[] | undefined) {
   if (!fileId || !editor.value) return;
   const ids = Array.isArray(fileId) ? fileId : [fileId];
   for (const id of ids) {

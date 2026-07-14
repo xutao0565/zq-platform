@@ -84,6 +84,7 @@ export interface TableConfig {
     dbName?: string;
     dbType?: string;
     schema?: string;
+    schemaRaw?: string;
   };
 }
 

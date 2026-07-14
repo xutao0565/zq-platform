@@ -4686,7 +4686,7 @@ defineExpose({
                               v-model="element.showDisplayName"
                               size="small"
                               @change="
-                                (val: boolean) => {
+                                (val: boolean | number | string) => {
                                   if (val && element.formCode)
                                     loadFormDataDisplayFieldOptions(element);
                                 }
@@ -5345,7 +5345,7 @@ defineExpose({
                               v-model="selectedCardField.showDisplayName"
                               size="small"
                               @change="
-                                (val: boolean) => {
+                                (val: boolean | number | string) => {
                                   if (val && selectedCardField.formCode)
                                     loadFormDataDisplayFieldOptions(
                                       selectedCardField,

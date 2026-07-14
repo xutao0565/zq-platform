@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormMetaCreateInput } from '#/api/online-dev/form-manager';
 import type { ValidationError } from '../utils/formValidator';
 import type { TableConfig } from './data-source-config.vue';
 
@@ -647,7 +648,7 @@ async function doSave() {
 
     await (isEditMode.value && props.formId
       ? updateFormApi(props.formId, formData)
-      : createFormApi(formData));
+      : createFormApi(formData as FormMetaCreateInput));
 
     emit('save');
     handleClose();

@@ -34,7 +34,7 @@ export interface User {
   role_names?: string[];
   sys_create_datetime?: string;
   sys_update_datetime?: string;
-  is_active: number;
+  is_active?: number;
 }
 
 export interface UserCreateInput {

@@ -15,6 +15,8 @@ export interface SmartTableItem {
   active_view_id?: string;
   sys_create_datetime?: string;
   sys_update_datetime?: string;
+  cover?: string | null;
+  emoji?: string | null;
 }
 
 export interface SmartFieldItem {

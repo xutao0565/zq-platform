@@ -45,7 +45,7 @@ export interface ZqToolbarConfig {
 
 export interface ZqTableGridOptions<T = any> {
   /** 列配置 */
-  columns?: Column<T>[];
+  columns?: Array<Omit<Column<T>, 'fixed'> & { fixed?: boolean | 'left' | 'right' }>;
   /** 数据 */
   data?: T[];
   /** 代理配置 */

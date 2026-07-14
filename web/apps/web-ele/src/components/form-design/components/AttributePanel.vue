@@ -2373,10 +2373,10 @@ const dependableFields = computed(() => {
                     <ElSwitch v-model="activeItem.props.showPassword" />
                   </ElFormItem>
                   <ElFormItem v-if="activeItem.type === 'input'" :label="$t('form-design.attribute.autoUppercase')">
-                    <ElSwitch v-model="activeItem.props.autoUppercase" @change="(val: boolean) => { if (val) activeItem.props.autoLowercase = false }" />
+                    <ElSwitch v-model="activeItem.props.autoUppercase" @change="(val: boolean | number | string) => { if (val) activeItem.props.autoLowercase = false }" />
                   </ElFormItem>
                   <ElFormItem v-if="activeItem.type === 'input'" :label="$t('form-design.attribute.autoLowercase')">
-                    <ElSwitch v-model="activeItem.props.autoLowercase" @change="(val: boolean) => { if (val) activeItem.props.autoUppercase = false }" />
+                    <ElSwitch v-model="activeItem.props.autoLowercase" @change="(val: boolean | number | string) => { if (val) activeItem.props.autoUppercase = false }" />
                   </ElFormItem>
                   <ElFormItem v-if="activeItem.type === 'input'" :label="$t('form-design.attribute.showAddon')">
                     <ElSwitch v-model="activeItem.props.showAddon" />

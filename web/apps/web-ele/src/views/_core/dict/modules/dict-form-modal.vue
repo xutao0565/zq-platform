@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Dict } from '#/api/core/dict';
+import type { Dict, DictCreateInput } from '#/api/core/dict';
 
 import { computed, ref } from 'vue';
 
@@ -50,7 +50,7 @@ async function onSubmit() {
       data.is_global = isGlobal.value;
       await (formData.value?.id
         ? updateDictApi(formData.value.id, data)
-        : createDictApi(data));
+        : createDictApi(data as DictCreateInput));
       visible.value = false;
       emit('success');
     } finally {

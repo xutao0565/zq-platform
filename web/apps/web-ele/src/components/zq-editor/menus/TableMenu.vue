@@ -299,7 +299,9 @@ function clearColumnContent() {
   const { tableNode, tableStart, colIndex } = ctx;
   const { state } = props.editor.view;
   const tr = state.tr;
-  const emptyParagraph = state.schema.nodes.paragraph.create();
+  const paragraphType = state.schema.nodes.paragraph;
+  if (!paragraphType) return;
+  const emptyParagraph = paragraphType.create();
 
   const cellsToClear: { from: number; to: number }[] = [];
   tableNode.forEach((row: any, rowOffset: number) => {

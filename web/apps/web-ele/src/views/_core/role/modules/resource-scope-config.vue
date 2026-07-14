@@ -113,9 +113,12 @@ function addConfig() {
     return;
   }
 
+  const firstType = availableTypes[0];
+  if (!firstType) return;
+
   configs.value.push({
     role_id: props.roleId!,
-    resource_type: availableTypes[0].resource_type,
+    resource_type: firstType.resource_type,
     data_scope: 0, // 默认全部数据
     dept_ids: null,
   });

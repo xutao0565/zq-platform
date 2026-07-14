@@ -93,7 +93,7 @@ export interface ViewConfig {
   rowHeight?: RowHeight
   zebra?: boolean
   frozenFieldId?: string
-  summaryConfig?: Record<string, SummaryAggregation>
+  summaryConfig?: { [key: string]: SummaryAggregation }
 }
 
 export enum SmartItemType {

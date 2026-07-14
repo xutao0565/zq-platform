@@ -65,7 +65,7 @@ const indeterminate = computed(() => {
 });
 
 // 全选/取消全选
-function handleSelectAll(checked: boolean) {
+function handleSelectAll(checked: boolean | number | string) {
   selectedFields.value = checked
     ? availableColumns.value.map((col) => col.field)
     : [];

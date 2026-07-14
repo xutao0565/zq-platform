@@ -35,7 +35,7 @@ export interface FormDataFilter {
 export interface DataSourceParamConfig {
   name: string; // 参数名
   label?: string; // 参数显示名
-  type?: 'boolean' | 'float' | 'integer' | 'string'; // 参数类型
+  type?: 'boolean' | 'date' | 'datetime' | 'float' | 'integer' | 'string'; // 参数类型
   required?: boolean; // 是否必填
   default?: any; // 默认值
   // 值来源配置

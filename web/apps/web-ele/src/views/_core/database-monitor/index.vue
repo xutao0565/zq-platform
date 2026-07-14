@@ -110,7 +110,7 @@ async function loadDatabaseConfigs() {
     // 默认选择第一个数据库
     if (configs.length > 0 && !selectedDatabase.value) {
       // 使用 db_name 字段作为标识（Django配置的key）
-      selectedDatabase.value = configs[0].db_name;
+      selectedDatabase.value = configs[0]?.db_name ?? '';
       // 自动加载该数据库的监控数据（第一次加载显示loading）
       await loadMonitorData(false, true);
     }

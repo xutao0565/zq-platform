@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { DictItem } from '#/api/core/dict';
+import type { DictItem, DictItemCreateInput } from '#/api/core/dict';
 
 import { computed, ref } from 'vue';
 
@@ -48,7 +48,7 @@ async function onSubmit() {
       };
       await (formData.value?.id
         ? updateDictItemApi(formData.value.id, payload)
-        : createDictItemApi(payload));
+        : createDictItemApi(payload as DictItemCreateInput));
       visible.value = false;
       emit('success');
     } finally {
@@ -62,7 +62,7 @@ function open(data?: any) {
   if (data?.id) {
     formData.value = data;
     dictId.value = data.dict_id;
-    formApi.setValues(formData.value);
+    if (formData.value) formApi.setValues(formData.value);
   } else {
     formData.value = undefined;
     dictId.value = data?.dictId;

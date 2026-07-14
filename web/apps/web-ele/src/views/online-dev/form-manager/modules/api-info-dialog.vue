@@ -689,12 +689,15 @@ const groupedApis = computed<GroupedApis[]>(() => {
 
 function getMethodColor(
   method: string,
-): '' | 'danger' | 'info' | 'success' | 'warning' {
-  const map: Record<string, '' | 'danger' | 'info' | 'success' | 'warning'> = {
+): 'danger' | 'info' | 'primary' | 'success' | 'warning' {
+  const map: Record<
+    string,
+    'danger' | 'info' | 'primary' | 'success' | 'warning'
+  > = {
     DELETE: 'danger',
     GET: 'success',
     POST: 'warning',
-    PUT: '',
+    PUT: 'primary',
   };
   return map[method] || 'info';
 }

@@ -655,7 +655,7 @@ const removePreviewImage = (index: number) => {
 
 // 轮播图图片选择处理 - 保存文件ID，使用 file:// 前缀标识
 const handleCarouselImageSelect = async (
-  fileIds: string | string[] | undefined,
+  fileIds: null | null | string | string[] | undefined,
 ) => {
   if (!activeWidget.value || !fileIds) return;
   const ids = Array.isArray(fileIds) ? fileIds : [fileIds];
@@ -673,7 +673,7 @@ const handleCarouselImageSelect = async (
 };
 
 // 图片组件主图选择处理 - 保存文件ID
-const handleImageSelect = async (fileId: string | string[] | undefined) => {
+const handleImageSelect = async (fileId: null | string | string[] | undefined) => {
   if (!activeWidget.value || !fileId) return;
   const id = Array.isArray(fileId) ? fileId[0] : fileId;
   if (id) {
@@ -683,7 +683,7 @@ const handleImageSelect = async (fileId: string | string[] | undefined) => {
 
 // 图片组件预览列表选择处理 - 保存文件ID
 const handlePreviewImageSelect = async (
-  fileIds: string | string[] | undefined,
+  fileIds: null | string | string[] | undefined,
 ) => {
   if (!activeWidget.value || !fileIds) return;
   const ids = Array.isArray(fileIds) ? fileIds : [fileIds];
@@ -696,7 +696,7 @@ const handlePreviewImageSelect = async (
 };
 
 // 视频选择处理 - 保存文件ID
-const handleVideoSelect = async (fileId: string | string[] | undefined) => {
+const handleVideoSelect = async (fileId: null | string | string[] | undefined) => {
   if (!activeWidget.value || !fileId) return;
   const id = Array.isArray(fileId) ? fileId[0] : fileId;
   if (id) {
@@ -6035,7 +6035,7 @@ const updateStaticDataJson = (jsonStr: string) => {
                     :size="100"
                     class="mb-2"
                     @change="
-                      (fileId: string | string[] | undefined) => {
+                      (fileId: null | string | string[] | undefined) => {
                         if (fileId) {
                           const id = Array.isArray(fileId) ? fileId[0] : fileId;
                           if (id) updateProps('poster', `file://${id}`);

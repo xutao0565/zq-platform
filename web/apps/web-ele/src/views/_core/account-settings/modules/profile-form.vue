@@ -133,7 +133,7 @@ async function handleSaveProfile() {
 /**
  * 头像上传成功回调
  */
-function handleAvatarChange(value: string | string[] | undefined) {
+function handleAvatarChange(value: null | string | string[] | undefined) {
   if (!value) {
     profileForm.avatar = '';
     return;

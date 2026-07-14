@@ -38,7 +38,8 @@ async function calcContentHeight() {
   }
   await nextTick();
   headerHeight.value = headerRef.value?.offsetHeight || 0;
-  footerHeight.value = footerRef.value?.offsetHeight + 24 || 0;
+  const footerEl = footerRef.value;
+  footerHeight.value = footerEl ? footerEl.offsetHeight + 24 : 0;
   setTimeout(() => {
     shouldAutoHeight.value = true;
   }, 30);

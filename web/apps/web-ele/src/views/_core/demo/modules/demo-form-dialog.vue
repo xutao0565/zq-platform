@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo } from '#/api/core/demo';
+import type { Demo, DemoCreateInput } from '#/api/core/demo';
 
 import { computed, ref } from 'vue';
 
@@ -98,7 +98,7 @@ async function onSubmit() {
     try {
       await (formData.value?.id
         ? updateDemoApi(formData.value.id, data)
-        : createDemoApi(data));
+        : createDemoApi(data as DemoCreateInput));
       visible.value = false;
       emit('success');
     } finally {

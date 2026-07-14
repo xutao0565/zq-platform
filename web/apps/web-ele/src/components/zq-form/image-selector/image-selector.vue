@@ -219,7 +219,7 @@ const triggerSizeStyle = computed(() => {
     };
   }
   // 其次使用 size（正方形）
-  if (props.size > 0 && props.size > 0) {
+  if ((props.size ?? 0) > 0) {
     return {
       width: `${props.size}px`,
       height: `${props.size}px`,

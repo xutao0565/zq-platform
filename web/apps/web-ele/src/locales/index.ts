@@ -72,21 +72,23 @@ async function loadMessages(lang: SupportedLanguagesType) {
   const messages = appLocaleMessages?.default || {};
   // 将 zq-table / zq-smart-table 的 table/toolbar/filter 等命名空间提升到根级
   // 使用浅合并：zq-table 的子键补充到已有命名空间，app 级别的同名 key 优先保留
-  const merged = { ...messages };
+  const merged: Record<string, any> = { ...messages };
   for (const ns of ['zq-table', 'zq-smart-table'] as const) {
     const src = messages[ns];
     if (src && typeof src === 'object') {
       for (const key of ZQ_TABLE_ROOT_KEYS) {
         if (key in src && src[key] != null) {
           const existing = merged[key];
+          const srcVal = src[key];
           if (
             existing &&
             typeof existing === 'object' &&
-            typeof src[key] === 'object'
+            srcVal &&
+            typeof srcVal === 'object'
           ) {
-            merged[key] = { ...src[key], ...existing };
+            merged[key] = { ...(srcVal as Record<string, any>), ...existing };
           } else {
-            merged[key] = src[key];
+            merged[key] = srcVal;
           }
         }
       }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Post } from '#/api/core/post';
+import type { Post, PostCreateInput } from '#/api/core/post';
 
 import { computed, ref } from 'vue';
 
@@ -42,7 +42,7 @@ async function onSubmit() {
     try {
       await (formData.value?.id
         ? updatePostApi(formData.value.id, data)
-        : createPostApi(data));
+        : createPostApi(data as PostCreateInput));
       visible.value = false;
       emit('success');
     } finally {

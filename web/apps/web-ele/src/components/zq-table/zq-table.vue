@@ -1604,7 +1604,7 @@ function getSummaryMethod(param: { columns: any[]; data: any[] }) {
         v-model:current-page="pagination.currentPage"
         v-model:page-size="pagination.pageSize"
         :total="total"
-        :page-sizes="gridOptions?.pagerConfig?.pageSizes || [10, 20, 50, 100]"
+        :page-sizes="(gridOptions?.pagerConfig?.pageSizes || [10, 20, 50, 100]) as number[]"
         :layout="
           gridOptions?.pagerConfig?.layout ||
           'total, sizes, prev, pager, next, jumper'
