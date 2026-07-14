@@ -9,6 +9,9 @@ import {
   type WikiSpaceItem,
 } from '#/api/smart-table'
 
+// API 响应类型（可能是数组或包装对象）
+type WikiSpacesResponse = WikiSpaceItem[] | { data?: WikiSpaceItem[] };
+
 function wikiSpaceFromApi(s: WikiSpaceItem): WikiSpace {
   return {
     id: s.id,
@@ -34,9 +37,9 @@ export const useWikiStore = defineStore('wiki', () => {
   async function loadSpaces() {
     loading.value = true
     try {
-      const raw = await getWikiSpacesApi()
-      const list = Array.isArray(raw) ? raw : (raw as any)?.data ?? []
-      spaces.value = list.map(wikiSpaceFromApi)
+      const raw = (await getWikiSpacesApi()) as WikiSpacesResponse;
+      const list = Array.isArray(raw) ? raw : raw?.data ?? [];
+      spaces.value = list.map(wikiSpaceFromApi);
     } catch (e) {
       console.error('[Wiki] Failed to load spaces', e)
     } finally {

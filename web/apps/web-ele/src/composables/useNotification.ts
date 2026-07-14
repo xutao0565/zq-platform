@@ -296,14 +296,14 @@ export function useNotification() {
     });
   }
 
-  // 处理 WebSocket 消息
+  // 处理 WebSocket 消息（data 实际结构见 WebSocketNotificationMessage 定义）
   function handleWebSocketMessage(data: any) {
     if (data.type === 'notification') {
       // 收到新通知
       const msgData = data.data;
       const newNotification: NotificationItem = {
         id: msgData.id,
-        avatar: typeAvatarMap[msgData.msg_type] ?? typeAvatarMap.system!,
+        avatar: typeAvatarMap[msgData.msg_type ?? 'system'] ?? typeAvatarMap.system!,
         title: msgData.title,
         message: msgData.content,
         date: $t('message.drawer.justNow'),
