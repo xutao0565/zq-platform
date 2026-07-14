@@ -3,7 +3,8 @@ import { computed, nextTick, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { v4 as uuidv4 } from 'uuid';
 
-import type { DashboardConfig, DashboardWidget, DataSourceConfig, WidgetMaterial } from './types';
+import type { DashboardConfig, DashboardWidget, DataSourceConfig, WidgetMaterial, WidgetStyle } from './types';
+import { defaultWidgetStyle } from './types';
 
 export type {
   DataSourceConfig,
