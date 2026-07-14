@@ -3,8 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { v4 as uuidv4 } from 'uuid';
 
-import type { DashboardConfig, DashboardWidget, WidgetStyle } from './types';
-import { getWidgetMaterials, widgetMaterials } from './materials';
+import type { DashboardConfig, DashboardWidget, DataSourceConfig, WidgetMaterial } from './types';
 
 export type {
   DataSourceConfig,
@@ -17,6 +16,7 @@ export type {
   WidgetStyle,
   WidgetType,
 } from './types';
+export { defaultWidgetStyle } from './types';
 export { getWidgetMaterials, widgetMaterials } from './materials';
 
 export const useDashboardDesignStore = defineStore('dashboard-design', () => {
