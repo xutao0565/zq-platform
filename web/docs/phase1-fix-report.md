@@ -819,3 +819,88 @@ $ pnpm test:unit
 - zq-table 列类型从 element-plus `Column` 换成 vxe 的
 - Store 泛型约束放宽（或 interface 加索引签名）
 - tiptap 包版本统一（避免 pnpm 多实例）
+
+
+---
+
+## 八次修复：Phase 3 P1 状态管理拆分（类型提取）
+
+> 修复时间: 2026-07-14
+> 触发: 进入 Phase 3 路线图，先做风险最低的 P1 任务
+
+### 背景
+
+Phase 3 路线图包含大文件拆分（P0）、状态管理拆分（P1）、any 类型清理（P2）等。先从 P1 状态管理入手：提取类型定义到独立文件，为后续 actions 拆分留空间。
+
+采用**保守方案**（只提取类型，不拆 actions）：
+- 风险低：只移类型，不改业务逻辑
+- 向后兼容：保留 re-export，外部文件无需改 import 路径
+- 渐进式：为后续完整拆分留空间
+
+### formDesignStore 拆分
+
+**改动**：
+- 新建 `store/types.ts`（211 行）：所有 interface/type
+  - DataSourceType, FormDataFilter, DataSourceParamConfig, DataSourceConfig
+  - TableSelectorColumn, TableSelectorConfig
+  - OcrFieldMapping, OcrSchemaField, AiOcrConfig, AiFileType, OcrTemplateType
+  - FormItemSchema, TableField, TableConfig
+- `formDesignStore.ts`：785 → 592 行（**-25%**）
+  - 删除本地类型定义
+  - 从 `./types` import
+  - re-export 保持向后兼容
+
+**验证**：
+- typecheck: 0 错误
+- test:unit: 287/287 passed
+
+**Commit**: `d08cde1 refactor: formDesignStore 类型提取（保守方案）`
+
+### dashboardDesignStore 拆分
+
+**改动**：
+- 新建 `store/types.ts`（165 行）：所有 interface/type + defaultWidgetStyle 常量
+  - DataSourceType, FieldMapping, ParamBinding, DataSourceConfig
+  - WidgetType, WidgetStyle, DashboardWidget, DashboardConfig, WidgetMaterial
+  - defaultWidgetStyle 默认样式
+- 新建 `store/materials.ts`（1131 行）：getWidgetMaterials 函数 + widgetMaterials alias
+  - 38 个组件材料（stat-card, chart-*, filter-*, list, widget 等）
+  - 支持动态 i18n 翻译（$t）
+- `dashboardDesignStore.ts`：1718 → 436 行（**-75%**）
+  - 删除本地类型/常量/材料函数
+  - 从 `./types` 和 `./materials` import
+  - re-export 保持向后兼容
+
+**验证**：
+- typecheck: 0 错误
+- test:unit: 287/287 passed
+
+**Commit**: `0613f27 refactor: dashboardDesignStore 类型+材料提取`
+
+### 成果汇总
+
+| Store | 改动前 | 改动后 | 减少 | 提取文件 |
+|---|---|---|---|---|
+| formDesignStore | 785 行 | 592 行 | -25% | types.ts (211 行) |
+| dashboardDesignStore | 1718 行 | 436 行 | -75% | types.ts (165) + materials.ts (1131) |
+| **累计** | **2503 行** | **1028 行** | **-59%** | 3 文件 |
+
+### 经验总结
+
+1. **保守方案优先**：Phase 3 大文件拆分风险高，先做低风险的类型提取，验证拆分流程，再考虑完整拆分
+2. **re-export 保持兼容**：提取类型后保留 re-export，外部文件无需改 import 路径，降低改动成本
+3. **材料函数独立文件**：dashboardDesignStore 的 getWidgetMaterials 含大量 i18n 翻译，独立到 materials.ts 更清晰
+4. **渐进式拆分**：为后续 actions 拆分留空间（field-actions.ts, form-actions.ts, validation-actions.ts）
+
+### 后续优化任务（Phase 3 路线图）
+
+| 优先级 | 任务 | 当前状态 | 预估工作量 |
+|---|---|---|---|
+| **P0** | form-design AttributePanel 拆分（6358 行） | 待开始 | 16-20 小时 |
+| **P0** | dashboard-design AttributePanel 拆分（6415 行） | 待开始 | 16-20 小时 |
+| **P0** | PreviewItem 拆分（3291 行） | 待开始 | 8-10 小时 |
+| **P1** | dashboardDesignStore actions 拆分 | 待开始 | 6-8 小时 |
+| **P1** | formDesignStore actions 拆分 | 待开始 | 4-6 小时 |
+| **P2** | any 类型清理（~1196 处） | 待开始 | 20-30 小时 |
+| **P2** | form-design / dashboard-design 公共组件提取 | 待开始 | 8-12 小时 |
+
