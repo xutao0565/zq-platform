@@ -19,7 +19,7 @@ import { NodeViewWrapper } from '@tiptap/vue-3';
 
 import { getFileUrl } from '#/composables/useFileUrl';
 
-import { formatFileSize } from './index';
+import { formatFileSize } from './utils';
 
 const props = defineProps<{
   deleteNode: () => void;

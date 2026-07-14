@@ -1,0 +1,331 @@
+# 模块清单 - agent 使用
+# 路径前缀: backend = /Users/xutao/Workspace/zq-platform/develop/backend
+#           web    = /Users/xutao/Workspace/zq-platform/develop/web/apps/web-ele/src
+
+modules:
+  # 基础设施层
+  - name: database
+    type: infrastructure
+    description: 异步数据库封装 (PostgreSQL/MySQL), 连接池, 会话管理, 事务控制
+    backend_root: backend/app/database.py
+    dependencies: []
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 使用 create_async_engine + async_sessionmaker
+      - pool_size=5, max_overflow=10, pool_pre_ping=True
+      - 提供 get_db 和 get_db_transaction 两种会话获取方式
+      - 支持 transaction 上下文管理器
+
+  - name: base-model
+    type: infrastructure
+    description: 所有业务模型的基类, 包含 NanoId 主键、软删除、审计字段
+    backend_root: backend/app/base_model.py
+    dependencies: [database]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - NanoId 作为主键 (21位字符串)
+      - is_deleted 软删除标记
+      - 审计字段: sys_create_datetime, sys_update_datetime, sys_creator_id, sys_modifier_id, sys_dept_id
+      - 排序字段 sort
+
+  - name: base-service
+    type: infrastructure
+    description: 泛型 CRUD 服务基类, 自动注册资源类型和字段元数据
+    backend_root: backend/app/base_service.py
+    dependencies: [base-model, utils]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 泛型类 BaseService[T, CreateSchema, UpdateSchema]
+      - __init_subclass__ 自动注册资源类型
+      - 内置 CRUD: create, get_by_id, get_list, update, delete, batch_delete
+      - 数据权限: update_with_data_scope, delete_with_data_scope
+      - Excel 导入导出
+
+  - name: auth-system
+    type: infrastructure
+    description: 全局认证+鉴权中间件, JWT 生成/验证, 双 Token 机制
+    backend_root: backend/utils/auth_middleware.py backend/utils/security.py
+    dependencies: [base-service, database]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 认证+鉴权合一中间件 (AuthPermissionMiddleware)
+      - 白名单 + 正则模式
+      - JWT (HS256) 双 Token: access (可配置) + refresh (7天)
+      - Redis 白名单验证 (access_token:{user_id}:{device_id})
+      - API Token (zqpat_* 前缀) 支持
+      - 多设备登录支持 (可配置)
+
+  - name: context
+    type: infrastructure
+    description: 请求上下文管理器, 通过 ContextVar 传递用户信息
+    backend_root: backend/utils/context.py
+    dependencies: []
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 使用 Python contextvars 实现
+      - 中间件中设置, Service 层通过 get_current_user_info_from_context() 获取
+
+  # 核心功能模块
+  - name: auth
+    type: functional
+    description: 用户认证 (登录/刷新/登出/OAuth2)
+    backend_root: backend/core/auth/api.py backend/core/auth/schema.py
+    dependencies: [auth-system, user-service]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 两个登录接口: /login (JSON, 前端用) 和 /login/oauth2 (OAuth2 表单, Swagger 用)
+      - Token 生成包含 user_id, username, device_id
+      - 用户动态信息 (角色、部门) 缓存到 Redis
+      - 多设备登录支持 (可配置, 不允许时删除旧设备所有 token)
+      - 刷新 Token 机制 (支持并发刷新, 当前+上一个 Token 校验)
+      - 登录日志记录
+
+  - name: user-model
+    type: functional
+    description: 用户数据模型, 包含 OAuth 多平台身份字段
+    backend_root: backend/core/user/model.py
+    dependencies: [base-model]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 表名: core_user
+      - 字段: username (唯一), password, is_superuser, email, mobile, avatar, name
+      - 状态: user_type (系统/普通/外部), user_status (正常/禁用/锁定), is_active
+      - OAuth 身份: gitee_id, github_id, qq_id, google_id, wechat_unionid, dingtalk_unionid, feishu_union_id 等
+      - 关系: dept, post, manager
+
+  - name: user-service
+    type: functional
+    description: 用户管理服务
+    backend_root: backend/core/user/service.py
+    dependencies: [user-model, auth-system]
+    status: pending
+    key_points: []
+
+  - name: permission-model
+    type: functional
+    description: 细粒度权限模型 (按钮/API权限)
+    backend_root: backend/core/permission/model.py
+    dependencies: [base-model]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 表名: core_permission
+      - 权限类型: 按钮权限 (0), API权限 (1), 其他权限 (3)
+      - HTTP 方法: GET/POST/PUT/DELETE/PATCH/ALL
+      - 联合唯一约束: menu_id + code
+
+  - name: role-model
+    type: functional
+    description: 角色模型, RBAC 核心
+    backend_root: backend/core/role/model.py
+    dependencies: [base-model]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 表名: core_role
+      - 关联表: role_menu, role_permission, role_dept (3个多对多关系)
+      - 类型: 系统角色 (0), 自定义角色 (1)
+
+  - name: menu-model
+    type: functional
+    description: 菜单/路由模型, 前后端路由映射
+    backend_root: backend/core/menu/model.py
+    dependencies: [base-model]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 表名: core_menu
+      - 类型: catalog/menu/external/online_form/online_page/agent
+      - 路由配置: component, redirect, query, keepAlive, affixTab 等
+      - 父子关系: parent_id (自关联)
+
+  - name: dept-model
+    type: functional
+    description: 部门模型, 组织树形结构
+    backend_root: backend/core/dept/model.py
+    dependencies: [base-model]
+    status: completed
+    last_analyzed: 2026-07-11
+    key_points:
+      - 表名: core_dept
+      - 类型: company/department/team/other
+      - 支持钉钉/企微/飞书组织 ID 映射
+
+  # 在线开发模块
+  - name: form-manager
+    type: functional
+    description: 在线表单设计器 (拖拽+配置), 零代码核心
+    backend_root: backend/online_dev/form_manager/
+    dependencies: [base-service, database]
+    status: pending
+    key_points:
+      - form_meta: 表单元数据 (form_config JSON, list_config JSON)
+      - form_sub_table: 子表关联 (一对多/一对一)
+      - 发布后自动注册到资源注册表
+
+  # 系统管理模块
+  - name: system-modules
+    type: functional
+    description: 系统管理模块 (字典、岗位、配置、监控等)
+    modules:
+      - name: dict (字典类型)
+        backend_root: backend/core/dict/
+        status: pending
+      - name: dict_item (字典数据)
+        backend_root: backend/core/dict_item/
+        status: pending
+      - name: post (岗位管理)
+        backend_root: backend/core/post/
+        status: pending
+      - name: system_config (系统配置)
+        backend_root: backend/core/system_config/
+        status: pending
+      - name: ui_config (UI配置)
+        backend_root: backend/core/ui_config/
+        status: pending
+      - name: application (应用管理)
+        backend_root: backend/core/application/
+        status: pending
+      - name: server_monitor (服务器监控)
+        backend_root: backend/core/server_monitor/
+        status: pending
+      - name: redis_monitor (Redis监控)
+        backend_root: backend/core/redis_monitor/
+        status: pending
+      - name: database_monitor (数据库监控)
+        backend_root: backend/core/database_monitor/
+        status: pending
+      - name: redis_manager (Redis管理)
+        backend_root: backend/core/redis_manager/
+        status: pending
+      - name: database_manager (数据库管理)
+        backend_root: backend/core/database_manager/
+        status: pending
+      - name: login_log (登录日志)
+        backend_root: backend/core/login_log/
+        status: pending
+      - name: device (设备管理)
+        backend_root: backend/core/device/
+        status: pending
+      - name: region (区域管理)
+        backend_root: backend/core/region/
+        status: pending
+      - name: link_preview (链接预览)
+        backend_root: backend/core/link_preview/
+        status: pending
+      - name: api_token (API Token)
+        backend_root: backend/core/api_token/
+        status: pending
+      - name: code_generator (代码生成器)
+        backend_root: backend/core/code_generator/
+        status: pending
+      - name: resource_scope (数据范围)
+        backend_root: backend/core/resource_scope/
+        status: pending
+        modules:
+          - name: scope_permission (数据范围权限)
+            backend_root: backend/core/resource_scope/scope_permission/
+            status: pending
+          - name: field_permission (字段权限)
+            backend_root: backend/core/resource_scope/field_permission/
+            status: pending
+      - name: data_source (数据源管理)
+        backend_root: backend/core/data_source/
+        status: pending
+
+  # 第三方集成
+  - name: oauth
+    type: functional
+    description: 第三方 OAuth 集成 (Gitee/GitHub/QQ/Google/微信/钉钉/飞书/企微/微软)
+    backend_root: backend/core/oauth/
+    dependencies: [user-model]
+    status: pending
+    key_points:
+      - 支持 8+ 第三方平台
+      - 通过 OAuth 回调创建/关联本地用户
+
+  - name: org-sync
+    type: functional
+    description: 组织同步 (钉钉/企微/飞书)
+    backend_root: backend/core/dingtalk_sync/ backend/core/wecom_sync/ backend/core/feishu_sync/
+    status: pending
+    key_points:
+      - 定时任务从第三方系统拉取组织架构
+      - 通过回调接收变更事件
+
+  # 通信模块
+  - name: websocket
+    type: functional
+    description: WebSocket 通信 (聊天/通知/监控)
+    backend_root: backend/core/websocket/
+    status: pending
+    key_points:
+      - 聊天 (ChatConsumer)
+      - 通知 (NotificationConsumer)
+      - 服务器监控 (ServerMonitorConsumer)
+      - Redis 监控 (RedisMonitorConsumer)
+      - 数据库监控 (DatabaseMonitorConsumer)
+      - 测试连接 (TestWebSocketConsumer)
+
+  - name: message
+    type: functional
+    description: 消息与公告管理
+    backend_root: backend/core/message/
+    status: pending
+
+  - name: chat
+    type: functional
+    description: 聊天模块 (会话/消息模型 + WebSocket)
+    backend_root: backend/core/chat/
+    status: pending
+
+  # 文件管理
+  - name: file-manager
+    type: functional
+    description: 文件管理 (本地/MinIO/OSS/Azure)
+    backend_root: backend/core/file_manager/
+    status: pending
+    key_points:
+      - 多存储后端: local/oss/minio/azure
+      - 文件代理、流式传输、签名信息
+
+  # 前端模块
+  - name: frontend
+    type: functional
+    description: 前端应用 (Vue 3 + Element Plus + Vben Admin)
+    frontend_root: web/apps/web-ele/src/
+    status: pending
+    key_points:
+      - 应用初始化: 解析 URL 获取子应用信息
+      - 从后端加载 UI 配置 (优先级高于前端默认)
+      - 动态路由加载 (基于后端菜单)
+      - 路由守卫 (权限检查)
+      - 组件适配器 (Element Plus)
+      - 自定义 ZqTable 组件
+      - 路由: 静态路由 + 动态路由
+
+  # 定时任务
+  - name: scheduler
+    type: functional
+    description: 定时任务管理 (APScheduler 4.x)
+    backend_root: backend/scheduler/
+    status: pending
+    key_points:
+      - 任务持久化到数据库
+      - 支持恢复未完成的工作流延时任务
+      - 按 cron 表达式调度
+
+  # 示例
+  - name: zq-demo
+    type: functional
+    description: 示例模块 (CRUD 示例)
+    backend_root: backend/zq_demo/
+    status: pending
+    key_points: []

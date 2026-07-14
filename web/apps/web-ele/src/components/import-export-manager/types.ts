@@ -1,18 +1,9 @@
-/** 导入结果 */
-export interface ImportResult {
-  success: number;
-  failed: number;
-  errors: ImportError[];
-  warnings?: string[];
-}
+import type { ImportResult } from '#/api/online-dev/form-data-api';
 
-/** 导入错误详情 */
-export interface ImportError {
-  row: number;
-  field: null | string;
-  error: string;
-  type: 'header' | 'option' | 'required' | 'system' | 'type';
-}
+// ImportResult 统一使用 API 定义（#/api/online-dev/form-data-api）。
+// 本地曾定义 { success, failed, errors: ImportError[], warnings? }，
+// 但 API 实际返回 { success, fail, message, errors: [{row, error, field?}] }，
+// 字段名不一致（failed vs fail）导致类型冲突。删除本地定义，统一使用 API 类型。
 
 /** 导出选项 */
 export interface ExportOptions {

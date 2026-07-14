@@ -3,6 +3,7 @@
   "ssoConfig": "SSO配置",
   "notifyConfig": "通知配置",
   "modelConfig": "模型配置",
+  "modelConfigDeveloping": "模型配置功能开发中，敬请期待",
   "syncConfig": "同步配置",
   "save": "保存",
   "reset": "恢复默认",

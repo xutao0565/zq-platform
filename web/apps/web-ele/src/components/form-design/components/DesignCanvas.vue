@@ -38,7 +38,7 @@ import FormItemWrapper from './FormItemWrapper.vue';
 import MobileFormPreview from './MobileFormPreview.vue';
 import PreviewModal from './PreviewModal.vue';
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     toolbars?: string[];
   }>(),

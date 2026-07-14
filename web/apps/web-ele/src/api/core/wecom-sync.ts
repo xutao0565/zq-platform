@@ -48,9 +48,7 @@ export async function testConnectionApi(data: TestConnectionParams) {
 }
 
 export async function getSyncConfigApi() {
-  return requestClient.get<Record<string, any>>(
-    '/api/core/wecom-sync/config',
-  );
+  return requestClient.get<Record<string, any>>('/api/core/wecom-sync/config');
 }
 
 export async function updateSyncConfigApi(data: WecomSyncConfig) {

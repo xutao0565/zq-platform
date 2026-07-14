@@ -264,6 +264,8 @@
     "importBtn": "導入按鈕",
     "batchDeleteBtn": "批量刪除",
     "startWorkflow": "發起流程",
+    "workflowDeveloping": "工作流功能開發中，敬請期待",
+    "agentDeveloping": "Agent 功能開發中，敬請期待",
     "noWorkflowBound": "該表單未綁定任何流程",
     "startWorkflowSuccess": "流程發起成功",
     "startWorkflowFailed": "流程發起失敗",

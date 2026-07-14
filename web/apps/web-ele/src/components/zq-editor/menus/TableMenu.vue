@@ -317,7 +317,9 @@ function clearColumnContent() {
   });
 
   for (let i = cellsToClear.length - 1; i >= 0; i--) {
-    const { from, to } = cellsToClear[i];
+    const cell = cellsToClear[i];
+    if (!cell) continue;
+    const { from, to } = cell;
     if (from < to) {
       tr.replaceWith(from, to, emptyParagraph);
     }
@@ -377,7 +379,9 @@ function moveColumn(direction: 'left' | 'right') {
   });
 
   for (let r = rowData.length - 1; r >= 0; r--) {
-    const { row, rowPos } = rowData[r];
+    const item = rowData[r];
+    if (!item) continue;
+    const { row, rowPos } = item;
     if (secondIdx >= row.childCount) continue;
 
     const firstCell = row.child(firstIdx);

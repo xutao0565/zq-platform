@@ -413,25 +413,6 @@ const subTableDefaultFormData = computed(() => {
   };
 });
 
-// 构建子表路由路径
-function buildSubTablePath(action: string, id?: string) {
-  const subFormCode = currentSubTableButton.value?.subFormCode;
-  if (!subFormCode) return '';
-
-  const match = route.path.match(/^\/app\/([^/]+)/);
-  const devMatch = route.path.match(/^\/app-dev\/([^/]+)/);
-
-  let basePath: string;
-  if (match && match[1]) {
-    basePath = `/app/${match[1]}/form-layout/${subFormCode}`;
-  } else if (devMatch && devMatch[1]) {
-    basePath = `/app-dev/${devMatch[1]}/form-layout/${subFormCode}`;
-  } else {
-    basePath = `/form-layout/${subFormCode}`;
-  }
-  return id ? `${basePath}/${action}/${id}` : `${basePath}/${action}`;
-}
-
 // 加载子表单元数据
 async function loadSubTableFormMeta() {
   if (!currentSubTableButton.value?.subFormCode) return;
@@ -701,7 +682,6 @@ function handleSubTableClosed() {
 }
 
 // ============ 卡片模式相关 ============
-const cardSearchKeyword = ref('');
 const cardDataList = ref<any[]>([]);
 const cardPagination = ref({
   current: 1,
@@ -3003,19 +2983,9 @@ function handlePageView(button: any, row?: any) {
   pageViewVisible.value = true;
 }
 
-// 发起流程相关
-const boundWorkflows = ref<WorkflowListItem[]>([]);
-
-// 加载绑定的工作流
-async function loadBoundWorkflows() {
-  if (!props.formCode || formMeta.value?.form_type !== 'workflow') return;
-  try {
-    boundWorkflows.value = await getWorkflowsByFormApi(props.formCode);
-  } catch (error) {
-    console.error('加载绑定工作流失败:', error);
-    boundWorkflows.value = [];
-  }
-}
+// 发起流程：工作流后端 API（getWorkflowsByFormApi / WorkflowListItem）已移除，
+// boundWorkflows 加载与传递已移除。FormDataDialog 保留「发起流程」按钮入口并给出友好提示。
+// 恢复步骤见 FormDataDialog.vue 顶部注释。
 
 // 自定义按钮处理
 function evaluateCondition(condition: string, row: any): boolean {
@@ -3244,7 +3214,6 @@ watch(
       await loadFormMeta();
       await loadQueryFieldOptions();
       await loadUserPermissions();
-      await loadBoundWorkflows();
       gridApi.setState({
         gridOptions: {
           columns: tableColumns.value,
@@ -4400,7 +4369,6 @@ defineExpose({
       :after-save-action="listConfig.afterSaveAction"
       :form-type="formMeta.form_type"
       :enable-start-workflow-on-add="listConfig.enableStartWorkflowOnAdd"
-      :bound-workflows="boundWorkflows"
       :default-form-data="props.defaultFormData"
       @saved="handleFormSaved"
     />

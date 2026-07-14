@@ -1,6 +1,11 @@
 import type { VxeGridInstance } from 'vxe-table';
 
-import type { ExtendedFormApi } from '@vben-core/form-ui';
+import type { Ref } from 'vue';
+
+import type {
+  BaseFormComponentType,
+  ExtendedFormApi,
+} from '@vben-core/form-ui';
 
 import type { VxeGridProps } from './types';
 
@@ -126,3 +131,15 @@ export class VxeGridApi<T extends Record<string, any> = any> {
     this.stateHandler.reset();
   }
 }
+
+// ExtendedVxeGridApi 原定义在 types.ts，因依赖 VxeGridApi（本文件）
+// 而 VxeGridApi 又依赖 types.ts 的 VxeGridProps 形成循环依赖，
+// 故移至本文件以打破循环。
+export type ExtendedVxeGridApi<
+  D extends Record<string, any> = any,
+  F extends BaseFormComponentType = BaseFormComponentType,
+> = VxeGridApi<D> & {
+  useStore: <T = NoInfer<VxeGridProps<D, F>>>(
+    selector?: (state: NoInfer<VxeGridProps<any, any>>) => T,
+  ) => Readonly<Ref<T>>;
+};

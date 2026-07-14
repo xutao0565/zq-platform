@@ -1,11 +1,7 @@
 import type { Column } from 'element-plus';
 
-import type { Ref } from 'vue';
-
 import type { BaseFormComponentType, VbenFormProps } from '@vben/common-ui';
 import type { ClassType, DeepPartial } from '@vben/types';
-
-import type { ZqTableApi } from './api';
 
 import { useVbenForm } from '@vben/common-ui';
 
@@ -105,15 +101,6 @@ export interface ZqTableProps<
    */
   separator?: boolean | { backgroundColor?: string; show?: boolean };
 }
-
-export type ExtendedZqTableApi<
-  D extends Record<string, any> = any,
-  F extends BaseFormComponentType = BaseFormComponentType,
-> = ZqTableApi<D> & {
-  useStore: <T = NoInfer<ZqTableProps<D, F>>>(
-    selector?: (state: NoInfer<ZqTableProps<any, any>>) => T,
-  ) => Readonly<Ref<T>>;
-};
 
 export interface SetupZqTable {
   useVbenForm: typeof useVbenForm;

@@ -18,6 +18,7 @@ import {
   ElButton,
   ElCheckbox,
   ElCheckboxGroup,
+  ElDatePicker,
   ElForm,
   ElFormItem,
   ElIcon,
@@ -30,7 +31,6 @@ import {
   ElSelect,
   ElSwitch,
   ElTag,
-  ElDatePicker,
 } from 'element-plus';
 import draggable from 'vuedraggable';
 
@@ -175,7 +175,17 @@ const listSettings = ref({
     // 默认过滤条件
     defaultFilters: [] as Array<{
       field: string;
-      operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'like' | 'in' | 'null' | 'not_null';
+      operator:
+        | 'eq'
+        | 'gt'
+        | 'gte'
+        | 'in'
+        | 'like'
+        | 'lt'
+        | 'lte'
+        | 'ne'
+        | 'not_null'
+        | 'null';
       value: string;
     }>,
     // 表尾统计配置
@@ -438,7 +448,7 @@ function removeFilterCondition(index: number) {
 
 // 判断过滤操作符是否需要值输入
 function filterOperatorNeedsValue(operator: string): boolean {
-  return !['null', 'not_null'].includes(operator);
+  return !['not_null', 'null'].includes(operator);
 }
 
 // 获取过滤条件中选中字段的配置
@@ -452,13 +462,18 @@ function getFilterValueType(fieldName: string): string {
   if (!fieldConfig) return 'text';
   const comp = fieldConfig.component;
   if (comp === 'switch') return 'boolean';
-  if (['number', 'slider', 'rate', 'stepper'].includes(comp)) return 'number';
-  if (['select', 'radio', 'checkbox'].includes(comp) && fieldConfig.options?.length > 0) return 'select';
+  if (['number', 'rate', 'slider', 'stepper'].includes(comp)) return 'number';
+  if (
+    ['checkbox', 'radio', 'select'].includes(comp) &&
+    fieldConfig.options?.length > 0
+  )
+    return 'select';
   if (['date', 'date-picker'].includes(comp)) return 'date';
   if (['datetime', 'datetime-picker'].includes(comp)) return 'datetime';
   if (['time', 'time-picker'].includes(comp)) return 'time';
-  if (['user-selector', 'user-select'].includes(comp)) return 'user';
-  if (['department-selector', 'dept-selector', 'dept-select'].includes(comp)) return 'dept';
+  if (['user-select', 'user-selector'].includes(comp)) return 'user';
+  if (['department-selector', 'dept-select', 'dept-selector'].includes(comp))
+    return 'dept';
   if (['position-selector', 'post-selector'].includes(comp)) return 'post';
   if (['role-selector'].includes(comp)) return 'role';
   if (comp === 'form-selector') return 'form-selector';
@@ -471,22 +486,16 @@ function getFilterFieldOptions(fieldName: string) {
   return fieldConfig?.options || [];
 }
 
-// Agent 列表管理
-// const publishedAgents = ref<AgentListItem[]>([]);
-const agentsLoading = ref(false);
-
-// 加载已发布的 Agent 列表
-async function loadPublishedAgents() {
-  try {
-    agentsLoading.value = true;
-    publishedAgents.value = await getPublishedAgentsApi();
-  } catch (error) {
-    console.error('加载 Agent 列表失败:', error);
-    publishedAgents.value = [];
-  } finally {
-    agentsLoading.value = false;
-  }
+// Agent 列表管理：Agent 后端 API（getPublishedAgentsApi / AgentListItem）已移除。
+// 按"方向 A"保留 Agent 动作配置入口，选择器给出"功能开发中"提示（见 #empty 插槽）。
+// 恢复步骤：实现 getPublishedAgentsApi + AgentListItem 类型，恢复 loadPublishedAgents 调用。
+interface AgentSimple {
+  code: string;
+  id: string;
+  name: string;
 }
+const publishedAgents = ref<AgentSimple[]>([]);
+const agentsLoading = ref(false);
 
 // 页面列表管理
 const appContextStore = useAppContextStore();
@@ -551,7 +560,6 @@ async function loadPublishedForms() {
 
 // 组件挂载时加载数据
 onMounted(() => {
-  loadPublishedAgents();
   loadPublishedPages();
   loadPublishedForms();
 });
@@ -887,7 +895,14 @@ function isFormDataSelectorComponent(field: any): boolean {
     return true;
   }
 
-  const isSelectType = ['select', 'tree-select', 'radio', 'checkbox', 'cascader', 'table-selector'].includes(componentType);
+  const isSelectType = [
+    'cascader',
+    'checkbox',
+    'radio',
+    'select',
+    'table-selector',
+    'tree-select',
+  ].includes(componentType);
   const isFormDataSource =
     field.dataSourceType === 'formData' ||
     field.props?.dataSourceType === 'formData';
@@ -952,12 +967,12 @@ function getDefaultFilterType(
     case 'dept-selector': {
       return 'dept-select';
     }
+    case 'switch': {
+      return 'select';
+    }
     case 'user-select':
     case 'user-selector': {
       return 'user-select';
-    }
-    case 'switch': {
-      return 'select';
     }
     default: {
       if (isOptionComponent(componentType)) {
@@ -1230,35 +1245,6 @@ function addFieldToArea(field: any, area: string) {
       break;
     }
   }
-}
-
-// 添加字段到选中的卡片区域（已废弃，保留用于向后兼容）
-function addFieldToSelectedArea(field: any) {
-  if (!selectedCardArea.value) {
-    // 如果没有选中区域，默认添加到第一个空的区域
-    if (!listSettings.value.cardFields.title) {
-      selectedCardArea.value = 'title';
-    } else if (!listSettings.value.cardFields.subtitle) {
-      selectedCardArea.value = 'subtitle';
-    } else if (!listSettings.value.cardFields.description) {
-      selectedCardArea.value = 'description';
-    } else if (listSettings.value.cardFields.tags.length < 3) {
-      selectedCardArea.value = 'tags';
-    } else if (!listSettings.value.cardFields.footerLeft) {
-      selectedCardArea.value = 'footerLeft';
-    } else if (!listSettings.value.cardFields.footerRight) {
-      selectedCardArea.value = 'footerRight';
-    } else if (listSettings.value.cardFields.icon) {
-      return; // 所有区域都已填满
-    } else {
-      selectedCardArea.value = 'icon';
-    }
-  }
-
-  addFieldToArea(field, selectedCardArea.value);
-
-  // 清除选中状态
-  selectedCardArea.value = null;
 }
 
 // 移除卡片标签字段
@@ -2040,11 +2026,11 @@ defineExpose({
                         v-if="!listSettings.tree.lazy"
                         :label="$t('form-manager.listDesign.defaultExpandAll')"
                       >
-                        <ElSwitch v-model="listSettings.tree.defaultExpandAll" />
+                        <ElSwitch
+                          v-model="listSettings.tree.defaultExpandAll"
+                        />
                       </ElFormItem>
-                      <ElFormItem
-                        :label="$t('form-manager.listDesign.indent')"
-                      >
+                      <ElFormItem :label="$t('form-manager.listDesign.indent')">
                         <ElInputNumber
                           v-model="listSettings.tree.indent"
                           :min="8"
@@ -2248,9 +2234,7 @@ defineExpose({
                               size="small"
                             >
                               <ElOption
-                                :label="
-                                  $t('form-manager.listDesign.ascending')
-                                "
+                                :label="$t('form-manager.listDesign.ascending')"
                                 value="asc"
                               />
                               <ElOption
@@ -2282,11 +2266,14 @@ defineExpose({
                   </ElFormItem>
 
                   <ElFormItem
-                    :label="$t('form-manager.listDesign.defaultFilterConditions')"
+                    :label="
+                      $t('form-manager.listDesign.defaultFilterConditions')
+                    "
                   >
                     <div class="w-full space-y-2">
                       <div
-                        v-for="(condition, index) in listSettings.table.defaultFilters"
+                        v-for="(condition, index) in listSettings.table
+                          .defaultFilters"
                         :key="index"
                         class="border-border bg-background flex flex-wrap items-center gap-2 rounded border p-2"
                       >
@@ -2311,51 +2298,78 @@ defineExpose({
                           style="width: 110px"
                         >
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorEq')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorEq')
+                            "
                             value="eq"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorNe')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorNe')
+                            "
                             value="ne"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorGt')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorGt')
+                            "
                             value="gt"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorGte')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorGte')
+                            "
                             value="gte"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorLt')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorLt')
+                            "
                             value="lt"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorLte')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorLte')
+                            "
                             value="lte"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorLike')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorLike')
+                            "
                             value="like"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorIn')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorIn')
+                            "
                             value="in"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorNull')"
+                            :label="
+                              $t('form-manager.listDesign.filterOperatorNull')
+                            "
                             value="null"
                           />
                           <ElOption
-                            :label="$t('form-manager.listDesign.filterOperatorNotNull')"
+                            :label="
+                              $t(
+                                'form-manager.listDesign.filterOperatorNotNull',
+                              )
+                            "
                             value="not_null"
                           />
                         </ElSelect>
                         <template
-                          v-if="filterOperatorNeedsValue(condition.operator) && condition.field"
+                          v-if="
+                            filterOperatorNeedsValue(condition.operator) &&
+                            condition.field
+                          "
                         >
                           <ElSelect
-                            v-if="getFilterValueType(condition.field) === 'boolean'"
+                            v-if="
+                              getFilterValueType(condition.field) === 'boolean'
+                            "
                             v-model="condition.value"
                             size="small"
                             class="flex-1"
@@ -2365,94 +2379,151 @@ defineExpose({
                             <ElOption label="false" value="false" />
                           </ElSelect>
                           <ElInputNumber
-                            v-else-if="getFilterValueType(condition.field) === 'number'"
-                            :model-value="condition.value ? Number(condition.value) : undefined"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'number'
+                            "
+                            :model-value="
+                              condition.value
+                                ? Number(condition.value)
+                                : undefined
+                            "
                             size="small"
                             class="flex-1"
                             style="min-width: 100px"
                             controls-position="right"
-                            @update:model-value="(val: any) => condition.value = val !== undefined && val !== null ? String(val) : ''"
+                            @update:model-value="
+                              (val: any) =>
+                                (condition.value =
+                                  val !== undefined && val !== null
+                                    ? String(val)
+                                    : '')
+                            "
                           />
                           <ElSelect
-                            v-else-if="getFilterValueType(condition.field) === 'select'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'select'
+                            "
                             v-model="condition.value"
                             size="small"
                             class="flex-1"
                             style="min-width: 100px"
                             clearable
-                            :placeholder="$t('form-manager.listDesign.filterValuePlaceholder')"
+                            :placeholder="
+                              $t(
+                                'form-manager.listDesign.filterValuePlaceholder',
+                              )
+                            "
                           >
                             <ElOption
-                              v-for="opt in getFilterFieldOptions(condition.field)"
+                              v-for="opt in getFilterFieldOptions(
+                                condition.field,
+                              )"
                               :key="opt.value"
                               :label="opt.label"
                               :value="String(opt.value)"
                             />
                           </ElSelect>
                           <ElDatePicker
-                            v-else-if="getFilterValueType(condition.field) === 'date'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'date'
+                            "
                             v-model="condition.value"
                             type="date"
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
                             value-format="YYYY-MM-DD"
-                            :placeholder="$t('form-manager.listDesign.filterValuePlaceholder')"
+                            :placeholder="
+                              $t(
+                                'form-manager.listDesign.filterValuePlaceholder',
+                              )
+                            "
                           />
                           <ElDatePicker
-                            v-else-if="getFilterValueType(condition.field) === 'datetime'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'datetime'
+                            "
                             v-model="condition.value"
                             type="datetime"
                             size="small"
                             class="flex-1"
                             style="min-width: 180px"
                             value-format="YYYY-MM-DD HH:mm:ss"
-                            :placeholder="$t('form-manager.listDesign.filterValuePlaceholder')"
+                            :placeholder="
+                              $t(
+                                'form-manager.listDesign.filterValuePlaceholder',
+                              )
+                            "
                           />
                           <ElDatePicker
-                            v-else-if="getFilterValueType(condition.field) === 'time'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'time'
+                            "
                             v-model="condition.value"
                             type="datetime"
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
                             value-format="HH:mm:ss"
-                            :placeholder="$t('form-manager.listDesign.filterValuePlaceholder')"
+                            :placeholder="
+                              $t(
+                                'form-manager.listDesign.filterValuePlaceholder',
+                              )
+                            "
                           />
                           <UserSelector
-                            v-else-if="getFilterValueType(condition.field) === 'user'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'user'
+                            "
                             v-model="condition.value"
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
                           />
                           <DeptSelector
-                            v-else-if="getFilterValueType(condition.field) === 'dept'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'dept'
+                            "
                             v-model="condition.value"
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
                           />
                           <PostSelector
-                            v-else-if="getFilterValueType(condition.field) === 'post'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'post'
+                            "
                             v-model="condition.value"
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
                           />
                           <RoleSelector
-                            v-else-if="getFilterValueType(condition.field) === 'role'"
+                            v-else-if="
+                              getFilterValueType(condition.field) === 'role'
+                            "
                             v-model="condition.value"
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
                           />
                           <FormSelector
-                            v-else-if="getFilterValueType(condition.field) === 'form-selector'"
+                            v-else-if="
+                              getFilterValueType(condition.field) ===
+                              'form-selector'
+                            "
                             v-model="condition.value"
-                            :form-code="getFilterFieldConfig(condition.field)?.formCode"
-                            :value-field="getFilterFieldConfig(condition.field)?.valueField || 'id'"
-                            :label-field="getFilterFieldConfig(condition.field)?.labelField || 'name'"
+                            :form-code="
+                              getFilterFieldConfig(condition.field)?.formCode
+                            "
+                            :value-field="
+                              getFilterFieldConfig(condition.field)
+                                ?.valueField || 'id'
+                            "
+                            :label-field="
+                              getFilterFieldConfig(condition.field)
+                                ?.labelField || 'name'
+                            "
                             size="small"
                             class="flex-1"
                             style="min-width: 140px"
@@ -2463,11 +2534,17 @@ defineExpose({
                             size="small"
                             class="flex-1"
                             style="min-width: 100px"
-                            :placeholder="$t('form-manager.listDesign.filterValuePlaceholder')"
+                            :placeholder="
+                              $t(
+                                'form-manager.listDesign.filterValuePlaceholder',
+                              )
+                            "
                           />
                         </template>
                         <ElInput
-                          v-else-if="filterOperatorNeedsValue(condition.operator)"
+                          v-else-if="
+                            filterOperatorNeedsValue(condition.operator)
+                          "
                           v-model="condition.value"
                           size="small"
                           class="flex-1"
@@ -2824,9 +2901,7 @@ defineExpose({
                         class="w-full"
                       >
                         <ElOption
-                          :label="
-                            $t('form-manager.listDesign.afterSaveClose')
-                          "
+                          :label="$t('form-manager.listDesign.afterSaveClose')"
                           value="close"
                         />
                         <ElOption
@@ -3827,6 +3902,17 @@ defineExpose({
                                         >{{ agent.code }}</span>
                                     </div>
                                   </ElOption>
+                                  <template #empty>
+                                    <div
+                                      class="px-3 py-2 text-xs text-gray-400"
+                                    >
+                                      {{
+                                        $t(
+                                          'form-manager.listDesign.agentDeveloping',
+                                        )
+                                      }}
+                                    </div>
+                                  </template>
                                 </ElSelect>
                               </ElFormItem>
                               <ElFormItem
@@ -4184,24 +4270,44 @@ defineExpose({
                           />
                           <!-- 文本输入组件显示空格模糊搜索选项 -->
                           <ElOption
-                            v-if="!isDateComponent(element.originalComponent) && !isSelectorComponent(element.originalComponent)"
-                            :label="$t('form-manager.listDesign.matchSpaceLikeAnd')"
+                            v-if="
+                              !isDateComponent(element.originalComponent) &&
+                              !isSelectorComponent(element.originalComponent)
+                            "
+                            :label="
+                              $t('form-manager.listDesign.matchSpaceLikeAnd')
+                            "
                             value="space_like_and"
                           />
                           <ElOption
-                            v-if="!isDateComponent(element.originalComponent) && !isSelectorComponent(element.originalComponent)"
-                            :label="$t('form-manager.listDesign.matchSpaceLikeOr')"
+                            v-if="
+                              !isDateComponent(element.originalComponent) &&
+                              !isSelectorComponent(element.originalComponent)
+                            "
+                            :label="
+                              $t('form-manager.listDesign.matchSpaceLikeOr')
+                            "
                             value="space_like_or"
                           />
                           <!-- 文本输入组件显示空格精确搜索选项 -->
                           <ElOption
-                            v-if="!isDateComponent(element.originalComponent) && !isSelectorComponent(element.originalComponent)"
-                            :label="$t('form-manager.listDesign.matchSpaceEqAnd')"
+                            v-if="
+                              !isDateComponent(element.originalComponent) &&
+                              !isSelectorComponent(element.originalComponent)
+                            "
+                            :label="
+                              $t('form-manager.listDesign.matchSpaceEqAnd')
+                            "
                             value="space_eq_and"
                           />
                           <ElOption
-                            v-if="!isDateComponent(element.originalComponent) && !isSelectorComponent(element.originalComponent)"
-                            :label="$t('form-manager.listDesign.matchSpaceEqOr')"
+                            v-if="
+                              !isDateComponent(element.originalComponent) &&
+                              !isSelectorComponent(element.originalComponent)
+                            "
+                            :label="
+                              $t('form-manager.listDesign.matchSpaceEqOr')
+                            "
                             value="space_eq_or"
                           />
                         </ElSelect>

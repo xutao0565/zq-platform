@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TreeNode } from '../index.vue';
+import type { TreeNode } from '../types/tree-node';
 
 import { computed, ref, watch } from 'vue';
 
@@ -229,8 +229,7 @@ function buildTypeDef(field: FieldDefinition): string {
 
   if (
     typesWithLength.includes(lowerType) &&
-    field.length > 0 &&
-    field.length > 0
+    (field.length ?? 0) > 0
   ) {
     typeDef += `(${field.length})`;
   } else if (typesWithPrecision.includes(lowerType) && field.precision) {

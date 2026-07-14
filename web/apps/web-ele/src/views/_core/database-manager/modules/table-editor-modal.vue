@@ -310,8 +310,7 @@ function generateSQL(): string {
 
           if (
             typesWithLength.includes(lowerType) &&
-            field.length > 0 &&
-            field.length > 0
+            (field.length ?? 0) > 0
           ) {
             typeDef += `(${field.length})`;
           } else if (
@@ -435,8 +434,7 @@ function buildColumnDefinition(field: FieldDefinition, dbType: string): string {
 
   if (
     typesWithLength.includes(lowerType) &&
-    field.length > 0 &&
-    field.length > 0
+    (field.length ?? 0) > 0
   ) {
     def += `(${field.length})`;
   } else if (typesWithPrecision.includes(lowerType) && field.precision) {

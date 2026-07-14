@@ -71,6 +71,7 @@
     "fieldsAdded": "Added {count} fields",
     "loadDictError": "Failed to load dictionary data",
     "loadApiError": "Failed to load API data",
+    "aiOcrSchemaDeveloping": "Custom Schema configuration is under development. Please use preset templates for now.",
     "loadDataSourceError": "Failed to load data source data",
     "loadDataSourceSuccess": "Data source return data:",
     "transformedOptions": "Transformed options:",

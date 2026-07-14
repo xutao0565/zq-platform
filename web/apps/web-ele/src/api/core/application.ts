@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -93,12 +95,6 @@ export interface ApplicationListParams {
   keyword?: string;
   appType?: AppType;
   status?: AppStatus;
-}
-
-/** 分页响应 */
-interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
 }
 
 /** 统计信息 */

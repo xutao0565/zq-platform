@@ -17,7 +17,7 @@ export function useVbenForm<
   const IS_REACTIVE = isReactive(options);
   const api = new FormApi(options);
   const extendedApi: ExtendedFormApi = api as never;
-  extendedApi.useStore = (selector) => {
+  extendedApi.useStore = (selector?: (state: VbenFormProps) => any) => {
     return useStore(api.store, selector);
   };
 

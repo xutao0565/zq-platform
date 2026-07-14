@@ -3706,7 +3706,7 @@ const updateStaticDataJson = (jsonStr: string) => {
                   >
                     <div class="w-full">
                       <div
-                        v-for="(col, idx) in formData.columns || []"
+                        v-for="col in formData.columns || []"
                         :key="col.prop"
                         class="mb-1 flex items-center gap-2"
                       >

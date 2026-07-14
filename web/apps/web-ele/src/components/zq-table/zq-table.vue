@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import type { ExtendedZqTableApi, ZqTableProps } from './types';
+import type { ExtendedZqTableApi } from './api';
+import type { ZqTableProps } from './types';
 
 import {
   computed,
@@ -23,7 +24,6 @@ import {
   RotateCcw as LucideRotateCcw,
 } from '@vben/icons';
 import { $t } from '@vben/locales';
-import { usePreferences } from '@vben/preferences';
 import { cn, isBoolean, isEqual, mergeWithArrayOverride } from '@vben/utils';
 
 import {
@@ -119,7 +119,6 @@ const {
   separator,
 } = usePriorityValues(props, state);
 
-const { isMobile } = usePreferences();
 const isSeparator = computed(() => {
   if (
     !formOptions.value ||
@@ -235,20 +234,6 @@ const showToolbar = computed(() => {
   );
 });
 
-const delegatedSlots = computed(() => {
-  const resultSlots: string[] = [];
-  for (const key of Object.keys(slots)) {
-    if (
-      !['empty', 'form', 'loading', TOOLBAR_ACTIONS, TOOLBAR_TOOLS].includes(
-        key,
-      )
-    ) {
-      resultSlots.push(key);
-    }
-  }
-  return resultSlots;
-});
-
 const delegatedFormSlots = computed(() => {
   const resultSlots: string[] = [];
   for (const key of Object.keys(slots)) {
@@ -287,7 +272,7 @@ async function init() {
   const defaultGridOptions = mergeWithArrayOverride(
     {},
     toRaw(gridOptions.value),
-  );
+  ) as NonNullable<typeof gridOptions.value>;
 
   const autoLoad = defaultGridOptions.proxyConfig?.autoLoad;
   if (autoLoad) {
@@ -330,12 +315,12 @@ function handleToggleFixed(col: ColumnState, type: 'left' | 'right') {
 watch(
   formOptions,
   () => {
-    formApi.setState((prev) => {
+    formApi.setState((prev: NonNullable<typeof formOptions.value>) => {
       const finalFormOptions = mergeWithArrayOverride(
         {},
         formOptions.value,
         prev,
-      );
+      ) as NonNullable<typeof formOptions.value>;
       return {
         ...finalFormOptions,
         // 自动检测是否需要折叠按钮
@@ -517,10 +502,6 @@ function handleSelectionChange(val: any[]) {
 
 function handleSortChange(data: any) {
   emit('sort-change', data);
-}
-
-function handleFilterChange(filters: any) {
-  emit('filter-change', filters);
 }
 
 // ========== 自定义 Excel 风格过滤功能（支持后端分页加载） ==========

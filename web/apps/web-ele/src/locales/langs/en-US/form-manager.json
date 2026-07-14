@@ -264,6 +264,8 @@
     "importBtn": "Import Button",
     "batchDeleteBtn": "Batch Delete",
     "startWorkflow": "Start Workflow",
+    "workflowDeveloping": "Workflow feature is under development",
+    "agentDeveloping": "Agent feature is under development",
     "noWorkflowBound": "No workflow bound to this form",
     "startWorkflowSuccess": "Workflow started successfully",
     "startWorkflowFailed": "Failed to start workflow",

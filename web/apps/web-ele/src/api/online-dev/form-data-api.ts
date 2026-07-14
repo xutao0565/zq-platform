@@ -55,7 +55,7 @@ export interface ImportResult {
   success: number;
   fail: number;
   message: string;
-  errors: Array<{ row: number; error: string }>;
+  errors: Array<{ error: string; field?: string; row: number }>;
   validated?: boolean;
   will_insert?: number;
   will_update?: number;

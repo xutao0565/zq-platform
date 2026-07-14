@@ -2,6 +2,7 @@ import { mergeAttributes, Node } from '@tiptap/core';
 import { VueNodeViewRenderer } from '@tiptap/vue-3';
 
 import AttachmentComponent from './AttachmentComponent.vue';
+import { formatFileSize } from './utils';
 
 export interface AttachmentBlockAttributes {
   id: string;
@@ -97,16 +98,4 @@ export const AttachmentBlock = Node.create({
   },
 });
 
-function formatFileSize(bytes: number): string {
-  if (!bytes || bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(k)),
-    sizes.length - 1,
-  );
-  return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
-}
-
-export { formatFileSize };
 export default AttachmentBlock;

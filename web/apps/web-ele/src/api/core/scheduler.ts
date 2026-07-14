@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 import { streamRequestClient } from '#/api/stream-request';
 
@@ -101,13 +103,6 @@ export interface SchedulerLogListParams {
   status?: string;
   start_time__gte?: string;
   start_time__lte?: string;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 export interface SchedulerJobStatistics {

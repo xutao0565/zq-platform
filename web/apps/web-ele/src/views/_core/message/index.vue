@@ -59,7 +59,6 @@ const typeMap: Record<string, { label: string; type: TagType }> = {
 };
 
 // ============ 列表相关 ============
-const searchKeyword = ref('');
 const statusFilter = ref('');
 const list = ref<Message[]>([]);
 const loading = ref(false);

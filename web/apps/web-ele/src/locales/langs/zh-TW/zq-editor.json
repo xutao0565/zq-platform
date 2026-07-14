@@ -62,7 +62,8 @@
     "close": "關閉",
     "delete": "刪除",
     "saveAndClose": "儲存並關閉",
-    "clickToCreate": "點擊建立畫板"
+    "clickToCreate": "點擊建立畫板",
+    "developing": "畫板功能開發中，敬請期待"
   },
   "draw": {
     "title": "繪圖板",
@@ -71,7 +72,8 @@
     "delete": "刪除",
     "saveAndClose": "儲存並關閉",
     "clickToCreate": "點擊建立繪圖板",
-    "dblclickToEdit": "雙擊編輯"
+    "dblclickToEdit": "雙擊編輯",
+    "developing": "繪圖功能開發中，敬請期待"
   },
   "bubble": {
     "turnInto": "轉換為",

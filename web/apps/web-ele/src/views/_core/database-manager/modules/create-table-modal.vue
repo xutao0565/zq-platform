@@ -206,8 +206,7 @@ function generateCreateTableSQL(): string {
     // 长度/精度（注意：某些类型如 TINYINT(1), NVARCHAR(MAX) 已经包含长度，不需要再添加）
     const lowerFieldType = field.type.toLowerCase();
     if (
-      field.length > 0 &&
-      field.length > 0 &&
+      (field.length ?? 0) > 0 &&
       typesNeedLength.includes(lowerFieldType)
     ) {
       fieldDef += `(${field.length})`;

@@ -53,7 +53,7 @@ async function loadAreas() {
   }
 }
 
-const fetchStreets = async (params: any) => {
+const fetchStreets = async (_params: any) => {
   if (!selectedArea.value) return { items: [], total: 0 };
   const res = await RegionApi.getStreets(selectedArea.value);
   return { items: res, total: res.length };

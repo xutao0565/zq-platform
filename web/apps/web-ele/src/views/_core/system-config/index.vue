@@ -7,7 +7,6 @@ import { computed, onMounted, ref } from 'vue';
 import { Page } from '@vben/common-ui';
 import {
   BellRing,
-  Bot,
   CircleHelp,
   IconifyIcon,
   RefreshCw,
@@ -149,8 +148,6 @@ const currentItems = computed(() =>
 const selectedItem = computed(() =>
   menuItems.value.find((i) => i.id === selectedMenuId.value),
 );
-
-const modelConfigFormRef = ref<InstanceType<typeof ModelConfigForm>>();
 
 const tabItems = computed<ZqTabItem[]>(() => [
   { key: 'oauth', label: $t('system-config.ssoConfig'), icon: Shield },
@@ -329,7 +326,7 @@ onMounted(() => {
             >
               <div class="space-y-5 px-2 py-1">
                 <div
-                  v-for="(step, idx) in (selectedMenuId === 'sync_wecom' ? 5 : selectedMenuId === 'sync_feishu' ? 5 : 6)"
+                  v-for="(_, idx) in (selectedMenuId === 'sync_wecom' ? 5 : selectedMenuId === 'sync_feishu' ? 5 : 6)"
                   :key="`${selectedMenuId}-${idx}`"
                   class="flex gap-3"
                 >
@@ -410,9 +407,15 @@ onMounted(() => {
         </div>
       </template>
 
-      <!-- 模型配置（model tab） -->
-      <div v-else class="flex-1 overflow-hidden">
-        <ModelConfigForm ref="modelConfigFormRef" />
+      <!-- 模型配置（model tab）：ModelConfigForm 组件未实现，按"方向 A"给出友好提示。
+           恢复步骤：实现 ModelConfigForm 组件 → 取消注释上方 model tab → 恢复 modelConfigFormRef -->
+      <div
+        v-else
+        class="flex flex-1 flex-col items-center justify-center gap-2 text-gray-400"
+      >
+        <span class="text-sm">{{
+          $t('system-config.modelConfigDeveloping')
+        }}</span>
       </div>
     </div>
   </Page>

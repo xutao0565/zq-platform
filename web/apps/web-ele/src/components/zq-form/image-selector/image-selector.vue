@@ -713,15 +713,6 @@ function handleConfirm() {
   closeModal();
 }
 
-// 清空选择
-function handleClear() {
-  selectedImages.value.clear();
-  confirmedImages.value = [];
-  uploadedImages.value = [];
-  emit('update:modelValue', props.multiple ? [] : null);
-  emit('change', props.multiple ? [] : null);
-}
-
 // 从触发器中移除图片
 function handleRemoveFromTrigger(imageId: string) {
   const index = confirmedImages.value.findIndex((img) => img.id === imageId);
@@ -783,14 +774,6 @@ function formatFileSize(bytes?: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-// 格式化图片尺寸
-function formatImageDimensions(image: UploadingImage): string {
-  if (image.width && image.height) {
-    return `${image.width} × ${image.height}`;
-  }
-  return '-';
 }
 
 // 格式化日期时间

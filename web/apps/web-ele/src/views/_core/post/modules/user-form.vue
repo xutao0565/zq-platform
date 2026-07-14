@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { SystemPostApi } from '#/api/system/post';
+import type { PostUser } from '#/api/core/post';
 
 import { computed, ref } from 'vue';
 
@@ -13,7 +13,7 @@ const emit = defineEmits<{
   success: [];
 }>();
 
-const userData = ref<SystemPostApi.SystemPost>();
+const userData = ref<PostUser>();
 const visible = ref(false);
 
 const formSchema: VbenFormSchema[] = [
@@ -54,7 +54,7 @@ function onConfirm() {
   emit('success');
 }
 
-function open(data: SystemPostApi.SystemPost) {
+function open(data: PostUser) {
   visible.value = true;
   userData.value = data;
   formApi.setValues(userData.value);

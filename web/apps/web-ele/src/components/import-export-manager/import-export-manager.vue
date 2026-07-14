@@ -169,7 +169,7 @@ onBeforeRouteLeave(() => {
 
 // 计算属性
 const hasErrors = computed(
-  () => lastImportResult.value && lastImportResult.value.failed > 0,
+  () => lastImportResult.value && lastImportResult.value.fail > 0,
 );
 
 // 生成任务ID
@@ -290,18 +290,18 @@ async function handleUploadRequest(options: any) {
     const result = await importFormDataExcelApi(
       props.formCode,
       file,
-      updateExisting.value,
+      { dataHandling: updateExisting.value ? 'upsert' : 'insert_only' },
     );
     lastImportResult.value = result;
 
     updateTaskRecord(record.id, {
-      status: result.failed > 0 ? 'failed' : 'success',
+      status: result.fail > 0 ? 'failed' : 'success',
       result,
     });
 
-    if (result.failed > 0) {
+    if (result.fail > 0) {
       ElMessage.warning(
-        `导入完成：成功 ${result.success} 条，失败 ${result.failed} 条`,
+        `导入完成：成功 ${result.success} 条，失败 ${result.fail} 条`,
       );
       showErrorDetails.value = ['errors'];
     } else {
@@ -514,11 +514,11 @@ function getStatusText(status: string) {
                     {{ lastImportResult.success }}
                   </span>
                   <span
-                    v-if="lastImportResult.failed > 0"
+                    v-if="lastImportResult.fail > 0"
                     class="flex items-center gap-1 text-[var(--el-color-danger)]"
                   >
                     <XCircle class="h-4 w-4" />
-                    {{ lastImportResult.failed }}
+                    {{ lastImportResult.fail }}
                   </span>
                 </div>
               </div>

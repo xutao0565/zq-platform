@@ -43,16 +43,20 @@ import {
 import { storeToRefs } from 'pinia';
 import draggable from 'vuedraggable';
 
-import { getAllDataSourceApi, getDataSourceByCodeApi } from '#/api/core/data-source';
-import { getAllDictApi } from '#/api/core/dict';
+import {
+  executeDataSourceGetApi,
+  getAllDataSourceApi,
+  getDataSourceByCodeApi,
+} from '#/api/core/data-source';
+import { getAllDictApi, getDictItemByCodeApi } from '#/api/core/dict';
 import { getPublishedFormsSimpleApi, type PublishedFormSimple } from '#/api/online-dev/form-manager';
+import { requestClient } from '#/api/request';
 import { useAppContextStore } from '#/store/app-context';
 
 import { useFormDesignStore } from '../store/formDesignStore';
 import ZqTabs from '../../zq-tabs/index.vue';
 import ConditionBuilder from './ConditionBuilder.vue';
 import OptionsEditor from './OptionsEditor.vue';
-// import SchemaConfigDialog from '#/views/ai-platform/workflow/editor/components/SchemaConfigDialog.vue';
 
 // 数据来源类型选项
 const DATA_SOURCE_OPTIONS: { label: string; value: DataSourceType }[] = [
@@ -137,7 +141,9 @@ function initDataSourceParams(paramDefs: ParamDefinition[]) {
 
   for (const paramDef of paramDefs) {
     // 查找已有配置
-    const existing = existingParams.find(p => p.name === paramDef.name);
+    const existing = existingParams.find(
+      (p: DataSourceParamConfig) => p.name === paramDef.name,
+    );
     if (existing) {
       // 更新数据源定义中的元数据（label, type, required, default），但保留用户配置（valueSource, fixedValue, sourceField）
       newParams.push({
@@ -362,9 +368,6 @@ function getResultTypeLabel(resultType: string): string {
   return resultTypeLabelMap[resultType] || resultType;
 }
 
-// AI OCR Schema配置Dialog显示状态
-const schemaDialogVisible = ref(false);
-
 // AI OCR 预设模板配置
 const OCR_TEMPLATES: Record<string, { name: string; schema: OcrSchemaField[] }> = {
   custom: {
@@ -435,15 +438,20 @@ const OCR_TEMPLATES: Record<string, { name: string; schema: OcrSchemaField[] }> 
   },
 };
 
-// 打开Schema配置Dialog
+/**
+ * 打开自定义 Schema 配置弹窗。
+ *
+ * 说明：原 SchemaConfigDialog 组件随 ai-platform 模块移除已删除，
+ *      "自定义 Schema"功能待恢复。当前点击入口仅提示用户使用预设模板。
+ *      预设模板（营业执照/身份证/发票等）那条路不受影响，标准证件识别正常。
+ *
+ * 恢复步骤（功能重新启用时）：
+ *   1. 新建 SchemaConfigDialog 组件（可视化编辑 OcrSchemaField，
+ *      需支持 name/type/description/required 及 items/properties/enum 嵌套）
+ *   2. 恢复 schemaDialogVisible 状态 + 引入组件 + 将本函数体改回打开弹窗
+ */
 function openSchemaDialog() {
-  schemaDialogVisible.value = true;
-}
-
-// Schema配置确认
-function handleSchemaConfirm(schema: OcrSchemaField[]) {
-  if (!activeItem.value?.aiOcrConfig) return;
-  activeItem.value.aiOcrConfig.outputSchema = schema;
+  ElMessage.info($t('form-design.message.aiOcrSchemaDeveloping'));
 }
 
 // 处理模板类型变更
@@ -698,11 +706,6 @@ const formulaAvailableFields = computed(() => {
       }
       if (numericTypes.includes(item.type)) {
         if (item.field && item.field !== currentField) {
-          // 判断是否跨表引用
-          const isCrossTable = subTableField
-            ? (currentSubTableField !== subTableField) // 子表单字段，但不在当前子表单
-            : !!currentSubTableField; // 主表单字段，但当前在子表单内（也算跨表，不过主表单字段直接引用即可）
-
           if (subTableField && currentSubTableField !== subTableField) {
             // 跨表引用子表单字段：用 subTableField.childField 格式，默认 SUM 聚合
             numericFields.push({
@@ -2965,7 +2968,7 @@ const dependableFields = computed(() => {
                         {{ $t('form-design.attribute.paramConfig') }}
                       </div>
                       <div
-                        v-for="(param, index) in activeItem.dataSource.dataSourceParams"
+                        v-for="param in activeItem.dataSource.dataSourceParams"
                         :key="param.name"
                         class="mb-3 rounded border border-[var(--el-border-color)] p-2"
                       >
@@ -4440,13 +4443,6 @@ const dependableFields = computed(() => {
                     />
                   </ElFormItem>
                 </div>
-
-                <!-- Schema 配置 Dialog -->
-<!--                <SchemaConfigDialog-->
-<!--                  v-model="schemaDialogVisible"-->
-<!--                  :schema="activeItem.aiOcrConfig?.outputSchema || []"-->
-<!--                  @confirm="handleSchemaConfirm"-->
-<!--                />-->
               </template>
 
               <!-- 表格选择器属性 -->

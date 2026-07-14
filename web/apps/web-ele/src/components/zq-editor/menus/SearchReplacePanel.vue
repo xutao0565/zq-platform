@@ -50,7 +50,8 @@ function close() {
 }
 
 function syncResults() {
-  const storage = props.editor.storage.searchReplace;
+  const storage = (props.editor.storage as Record<string, any>)
+    .searchReplace;
   if (storage) {
     matchCount.value = storage.results?.length ?? 0;
     currentIndex.value = storage.currentIndex ?? 0;
@@ -94,7 +95,8 @@ function replaceAll() {
 }
 
 function scrollToCurrent() {
-  const storage = props.editor.storage.searchReplace;
+  const storage = (props.editor.storage as Record<string, any>)
+    .searchReplace;
   const match = storage?.results?.[storage.currentIndex];
   if (match) {
     scrollToResult(props.editor, match);

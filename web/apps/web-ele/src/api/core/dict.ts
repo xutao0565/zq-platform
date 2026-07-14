@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -25,7 +27,7 @@ export interface DictCreateInput {
   remark?: string;
 }
 
-export interface DictUpdateInput extends Partial<DictCreateInput> {}
+export type DictUpdateInput = Partial<DictCreateInput>;
 
 export interface DictListParams {
   page?: number;
@@ -62,7 +64,7 @@ export interface DictItemCreateInput {
   remark?: string;
 }
 
-export interface DictItemUpdateInput extends Partial<DictItemCreateInput> {}
+export type DictItemUpdateInput = Partial<DictItemCreateInput>;
 
 export interface DictItemListParams {
   page?: number;
@@ -71,13 +73,6 @@ export interface DictItemListParams {
   label?: string;
   value?: string;
   status?: boolean;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 // ============ 字典API ============

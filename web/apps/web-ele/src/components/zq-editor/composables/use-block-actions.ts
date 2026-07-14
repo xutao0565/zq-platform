@@ -11,7 +11,7 @@ export interface BlockAction {
   danger?: boolean;
 }
 
-export function getBlockActions(editor: Editor): BlockAction[] {
+export function getBlockActions(_editor: Editor): BlockAction[] {
   return [
     {
       key: 'duplicate',

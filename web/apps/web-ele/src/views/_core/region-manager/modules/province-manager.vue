@@ -16,7 +16,7 @@ const dialogVisible = ref(false);
 const dialogMode = ref<'add' | 'edit'>('add');
 const editingId = ref('');
 
-const fetchProvinces = async (params: any) => {
+const fetchProvinces = async (_params: any) => {
   const res = await RegionApi.getProvinces();
   return {
     items: res,

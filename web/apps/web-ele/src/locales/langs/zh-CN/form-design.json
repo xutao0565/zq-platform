@@ -71,6 +71,7 @@
     "fieldsAdded": "已添加 {count} 个字段",
     "loadDictError": "加载字典数据失败",
     "loadApiError": "加载API数据失败",
+    "aiOcrSchemaDeveloping": "自定义 Schema 配置功能开发中，当前请使用预设模板",
     "loadDataSourceError": "加载数据源数据失败",
     "loadDataSourceSuccess": "数据源返回数据:",
     "transformedOptions": "转换后的选项:",

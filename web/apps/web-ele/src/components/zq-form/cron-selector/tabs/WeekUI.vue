@@ -67,10 +67,8 @@ const {
   type,
   valueRange,
   valueList,
-  specifyRange,
   typeRangeAttrs,
   typeSpecifyAttrs,
-  beforeRadioAttrs,
 } = setup;
 </script>
 

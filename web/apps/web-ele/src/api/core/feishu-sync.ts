@@ -72,9 +72,7 @@ export async function testConnectionApi(data: TestConnectionParams) {
  * 获取同步配置
  */
 export async function getSyncConfigApi() {
-  return requestClient.get<Record<string, any>>(
-    '/api/core/feishu-sync/config',
-  );
+  return requestClient.get<Record<string, any>>('/api/core/feishu-sync/config');
 }
 
 /**

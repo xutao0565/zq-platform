@@ -56,13 +56,6 @@ function getDisplayName(conv: Conversation): string {
   return conv.name || $t('chat.group');
 }
 
-function getAvatar(conv: Conversation): string | undefined {
-  if (conv.type === 'private') {
-    return conv.peer_user_avatar || undefined;
-  }
-  return conv.avatar || undefined;
-}
-
 function formatTime(time?: string): string {
   if (!time) return '';
   const d = dayjs(time);

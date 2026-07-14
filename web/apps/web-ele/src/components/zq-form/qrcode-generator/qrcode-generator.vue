@@ -151,7 +151,7 @@ async function drawLogo(
   canvas: HTMLCanvasElement,
   logoUrl: string,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       resolve();

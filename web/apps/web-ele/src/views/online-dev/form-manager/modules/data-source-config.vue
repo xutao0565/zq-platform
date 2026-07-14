@@ -451,7 +451,7 @@ function generateAddSystemFieldsSQL(
   tableName: string,
   missingFields: string[],
   dbType: string,
-  database?: string,
+  _database?: string,
   schema?: string,
 ): string {
   const sqlStatements: string[] = [];
@@ -840,104 +840,6 @@ function handleSetMainTable() {
 function handleAddSubTable() {
   if (contextMenuNode.value) {
     addSubTable(contextMenuNode.value);
-  }
-  closeContextMenu();
-}
-
-// 右键菜单 - 创建数据库
-function handleCreateDatabase() {
-  if (contextMenuNode.value) {
-    const { meta } = contextMenuNode.value;
-    const dbType = meta?.dbType?.toLowerCase();
-
-    ElMessageBox.prompt(
-      $t('form-manager.dataSource.inputDatabaseName'),
-      $t('form-manager.dataSource.addDatabase'),
-      {
-        confirmButtonText: $t('common.confirm'),
-        cancelButtonText: $t('common.cancel'),
-        inputPattern: /^[a-z_]\w*$/i,
-        inputErrorMessage: $t('form-manager.dataSource.databaseNameRule'),
-      },
-    )
-      .then(async ({ value: dbName }) => {
-        try {
-          let sql = '';
-          switch (dbType) {
-            case 'mysql': {
-              sql = `CREATE DATABASE \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`;
-
-              break;
-            }
-            case 'postgresql': {
-              sql = `CREATE DATABASE "${dbName}";`;
-
-              break;
-            }
-            case 'sqlserver': {
-              sql = `CREATE DATABASE [${dbName}];`;
-
-              break;
-            }
-            // No default
-          }
-
-          const result = await executeDDLApi(meta?.dbName || '', {
-            sql,
-            database: undefined,
-            schema_name: undefined,
-          });
-
-          if (result.success) {
-            ElMessage.success(
-              $t('form-manager.dataSource.databaseCreateSuccess', {
-                name: dbName,
-              }),
-            );
-            await handleRefreshNode();
-          } else {
-            ElMessage.error(
-              result.message ||
-                $t('form-manager.dataSource.databaseCreateFailed'),
-            );
-          }
-        } catch (error: any) {
-          console.error('创建数据库失败:', error);
-          ElMessage.error(
-            error.message || $t('form-manager.dataSource.databaseCreateFailed'),
-          );
-        }
-      })
-      .catch(() => {});
-  }
-  closeContextMenu();
-}
-
-// 右键菜单 - 编辑数据库（重命名）
-function handleEditDatabase() {
-  if (contextMenuNode.value) {
-    const { label } = contextMenuNode.value;
-
-    ElMessageBox.prompt(
-      $t('form-manager.dataSource.inputNewDatabaseName'),
-      $t('form-manager.dataSource.editDatabase'),
-      {
-        confirmButtonText: $t('common.confirm'),
-        cancelButtonText: $t('common.cancel'),
-        inputValue: label,
-        inputPattern: /^[a-z_]\w*$/i,
-        inputErrorMessage: $t('form-manager.dataSource.databaseNameRule'),
-      },
-    )
-      .then(async ({ value: newName }) => {
-        if (newName === label) {
-          ElMessage.info($t('form-manager.dataSource.nameNotChanged'));
-          return;
-        }
-        // 注意：大多数数据库不支持直接重命名数据库，这里只是提示
-        ElMessage.warning($t('form-manager.dataSource.renameNotSupported'));
-      })
-      .catch(() => {});
   }
   closeContextMenu();
 }

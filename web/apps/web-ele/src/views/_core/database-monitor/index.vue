@@ -176,21 +176,6 @@ function handleMenuSelect(menuId: string | undefined) {
   }
 }
 
-// 手动刷新
-function handleRefresh() {
-  loadMonitorData();
-}
-
-// 切换自动刷新
-function toggleAutoRefresh() {
-  autoRefresh.value = !autoRefresh.value;
-  if (autoRefresh.value) {
-    startAutoRefresh();
-  } else {
-    stopAutoRefresh();
-  }
-}
-
 // 开始自动刷新
 function startAutoRefresh() {
   if (refreshInterval.value) return;

@@ -100,30 +100,12 @@ async function loadOverview(showLoading = false) {
 }
 
 // 加载实时统计数据
-async function loadRealtimeStats(showLoading = false) {
+async function loadRealtimeStats(_showLoading = false) {
   try {
     const data = await getRealtimeStatsApi();
     realtimeData.value = data;
   } catch (error: any) {
     console.error('加载实时统计数据失败:', error);
-  }
-}
-
-// 手动刷新
-async function handleRefresh() {
-  await Promise.all([loadOverview(), loadRealtimeStats()]);
-  ElMessage.success($t('server-monitor.refreshSuccess'));
-}
-
-// 自动刷新切换
-function toggleAutoRefresh() {
-  autoRefresh.value = !autoRefresh.value;
-  if (autoRefresh.value) {
-    startAutoRefresh();
-    ElMessage.success($t('server-monitor.autoRefreshOn'));
-  } else {
-    stopAutoRefresh();
-    ElMessage.info($t('server-monitor.autoRefreshOff'));
   }
 }
 

@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -31,7 +33,7 @@ export interface PermissionCreateInput {
   is_active?: boolean;
 }
 
-export interface PermissionUpdateInput extends Partial<PermissionCreateInput> {}
+export type PermissionUpdateInput = Partial<PermissionCreateInput>;
 
 export interface PermissionBatchDeleteInput {
   ids: string[];
@@ -50,13 +52,6 @@ export interface PermissionListParams {
   permission_type?: number;
   is_active?: boolean;
   menu_id?: string;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 export interface PermissionStats {

@@ -35,7 +35,7 @@ import {
   Warning,
   Watch,
 } from '@element-plus/icons-vue';
-import { FileSpreadsheet, GripHorizontal, Heading1, LayoutGrid, Link2, ListOrdered, PenLine, QrCode, Sparkles, Table, Table2 } from '@vben/icons';
+import { FileSpreadsheet, GripHorizontal, Heading1, LayoutGrid, Link2, ListOrdered, PenLine, QrCode, Table, Table2 } from '@vben/icons';
 import {
   ElIcon,
   ElInput,

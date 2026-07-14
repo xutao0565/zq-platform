@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -17,7 +19,12 @@ export type ResultType =
   | 'value';
 export type HttpMethod = 'DELETE' | 'GET' | 'PATCH' | 'POST' | 'PUT';
 export type ApiAuthType = 'api_key' | 'basic_auth' | 'bearer_token' | 'none';
-export type ApiBodyType = 'form-data' | 'json' | 'none' | 'raw' | 'x-www-form-urlencoded';
+export type ApiBodyType =
+  | 'form-data'
+  | 'json'
+  | 'none'
+  | 'raw'
+  | 'x-www-form-urlencoded';
 
 /**
  * Query参数定义
@@ -220,16 +227,6 @@ export interface DataSourceListParams {
   code?: string;
   source_type?: DataSourceType;
   status?: boolean;
-}
-
-/**
- * 分页响应
- */
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 /**

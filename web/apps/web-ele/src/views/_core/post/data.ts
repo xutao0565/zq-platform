@@ -55,7 +55,7 @@ export function getPostLevelOptions() {
  * 获取岗位树列配置
  */
 export function usePostTreeColumns(
-  onActionClick?: OnActionClickFn<Post>,
+  _onActionClick?: OnActionClickFn<Post>,
 ): VxeTableGridOptions<Post>['columns'] {
   return [
     {

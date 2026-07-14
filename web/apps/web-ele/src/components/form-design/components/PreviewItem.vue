@@ -1663,7 +1663,6 @@ function resolveSelectorLabel(val: any, col: any, row?: any): string {
     col.type === 'form-selector'
       ? col.formSelectorConfig?.formCode
       : col.dataSource?.formCode;
-  const dataSourceType = col.dataSource?.type;
   const dictCode = col.dataSource?.dictCode;
   const dataSourceCode = col.dataSource?.dataSourceCode;
 

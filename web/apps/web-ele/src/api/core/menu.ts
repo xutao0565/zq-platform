@@ -47,6 +47,7 @@ export interface Menu {
 
 export interface MenuTreeNode extends Menu {
   children?: MenuTreeNode[];
+  hasChild?: boolean;
 }
 
 export interface MenuCreateInput {
@@ -83,7 +84,7 @@ export interface MenuCreateInput {
   badgeVariants?: string;
 }
 
-export interface MenuUpdateInput extends Partial<MenuCreateInput> {}
+export type MenuUpdateInput = Partial<MenuCreateInput>;
 
 export interface MenuMoveInput {
   target_parent_id?: string;

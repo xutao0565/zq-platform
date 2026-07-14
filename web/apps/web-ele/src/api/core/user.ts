@@ -1,5 +1,7 @@
 import type { UserInfo } from '@vben/types';
 
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -54,7 +56,7 @@ export interface UserCreateInput {
   core_roles?: string[];
 }
 
-export interface UserUpdateInput extends Partial<UserCreateInput> {}
+export type UserUpdateInput = Partial<UserCreateInput>;
 
 export interface UserPasswordResetInput {
   new_password: string;
@@ -103,13 +105,6 @@ export interface UserListParams {
   mobile?: string;
   email?: string;
   last_login_type?: string;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 /**

@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -17,6 +19,7 @@ export interface Role {
   menu_count?: number;
   permission_count?: number;
   can_delete?: boolean;
+  data_scope?: number;
   sys_create_datetime?: string;
   sys_update_datetime?: string;
 }
@@ -34,7 +37,7 @@ export interface RoleCreateInput {
   group?: string[];
 }
 
-export interface RoleUpdateInput extends Partial<RoleCreateInput> {}
+export type RoleUpdateInput = Partial<RoleCreateInput>;
 
 export interface RoleBatchDeleteInput {
   ids: string[];
@@ -66,13 +69,6 @@ export interface RoleUser {
   email?: string;
   mobile?: string;
   dept_name?: string;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 export interface MenuPermissionTree {

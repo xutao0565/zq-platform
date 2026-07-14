@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -24,7 +26,7 @@ export interface UIConfigCreateInput {
   sort?: number;
 }
 
-export interface UIConfigUpdateInput extends Partial<UIConfigCreateInput> {}
+export type UIConfigUpdateInput = Partial<UIConfigCreateInput>;
 
 export interface UIConfigListParams {
   page?: number;
@@ -32,11 +34,6 @@ export interface UIConfigListParams {
   configKey?: string;
   configType?: string;
   status?: boolean;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
 }
 
 export interface LoginConfig {

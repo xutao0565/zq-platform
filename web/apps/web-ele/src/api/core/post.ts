@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -31,7 +33,7 @@ export interface PostCreateInput {
   dept_id?: string;
 }
 
-export interface PostUpdateInput extends Partial<PostCreateInput> {}
+export type PostUpdateInput = Partial<PostCreateInput>;
 
 export interface PostBatchDeleteInput {
   ids: string[];
@@ -69,13 +71,6 @@ export interface PostStats {
   type_counts: Record<string, number>;
   level_counts: Record<string, number>;
   total_users: number;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
 }
 
 /**

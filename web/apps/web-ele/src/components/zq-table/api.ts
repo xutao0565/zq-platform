@@ -1,4 +1,6 @@
-import type { ExtendedFormApi } from '@vben/common-ui';
+import type { Ref } from 'vue';
+
+import type { BaseFormComponentType, ExtendedFormApi } from '@vben/common-ui';
 
 import type { ZqPaginationInfo, ZqTableProps } from './types';
 
@@ -226,3 +228,15 @@ export class ZqTableApi<T extends Record<string, any> = any> {
     }
   }
 }
+
+// ExtendedZqTableApi 原定义在 types.ts，因依赖 ZqTableApi（本文件）
+// 而 ZqTableApi 又依赖 types.ts 的 ZqTableProps 形成循环依赖，
+// 故移至本文件以打破循环。ZqTableApi 已在此定义，ZqTableProps 由 types.ts 提供。
+export type ExtendedZqTableApi<
+  D extends Record<string, any> = any,
+  F extends BaseFormComponentType = BaseFormComponentType,
+> = ZqTableApi<D> & {
+  useStore: <T = NoInfer<ZqTableProps<D, F>>>(
+    selector?: (state: NoInfer<ZqTableProps<any, any>>) => T,
+  ) => Readonly<Ref<T>>;
+};

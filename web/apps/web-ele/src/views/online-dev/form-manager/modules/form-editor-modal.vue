@@ -58,6 +58,10 @@ const isEditMode = computed(() => !!props.formId);
 // 当前步骤
 const currentStep = ref(0);
 
+// workflow 图标集：原为 workflow 表单预置图标，功能移除后置空，ZqIconPicker 回退默认图标。
+// 恢复步骤：定义 workflow 专属图标集，或移除 :icons="WORKFLOW_ICONS" 绑定。
+const WORKFLOW_ICONS: string[] = [];
+
 // 预设渐变色选项
 const presetGradients = [
   {

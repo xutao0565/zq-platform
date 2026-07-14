@@ -62,7 +62,8 @@
     "close": "Close",
     "delete": "Delete",
     "saveAndClose": "Save & Close",
-    "clickToCreate": "Click to create whiteboard"
+    "clickToCreate": "Click to create whiteboard",
+    "developing": "Whiteboard feature is under development"
   },
   "draw": {
     "title": "Drawing Board",
@@ -71,7 +72,8 @@
     "delete": "Delete",
     "saveAndClose": "Save & Close",
     "clickToCreate": "Click to create drawing board",
-    "dblclickToEdit": "Double-click to edit"
+    "dblclickToEdit": "Double-click to edit",
+    "developing": "Drawing feature is under development"
   },
   "bubble": {
     "turnInto": "Turn into",

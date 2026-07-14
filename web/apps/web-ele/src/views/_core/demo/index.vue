@@ -238,7 +238,7 @@ async function handleImport(event: Event) {
   if (!file) return;
 
   try {
-    const result = await importDemoExcelApi(file);
+    await importDemoExcelApi(file);
     ElMessage.success($t('demos.demo.importSuccess'));
     gridApi.reload();
   } catch (error) {

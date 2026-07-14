@@ -1,6 +1,7 @@
 import type { BaseFormComponentType } from '@vben/common-ui';
 
-import type { ExtendedZqTableApi, ZqTableProps } from './types';
+import type { ExtendedZqTableApi } from './api';
+import type { ZqTableProps } from './types';
 
 import { defineComponent, h, onBeforeUnmount } from 'vue';
 

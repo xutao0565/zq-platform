@@ -5,7 +5,7 @@ import { computed, reactive, ref, watch } from 'vue';
 
 import { $t } from '@vben/locales';
 
-import { ElButton, ElForm, ElInput, ElMessage } from 'element-plus';
+import { ElButton, ElForm, ElMessage } from 'element-plus';
 
 import {
   createFormDataApi,
@@ -50,7 +50,6 @@ interface Props {
   // 发起流程相关
   formType?: 'normal' | 'workflow';
   enableStartWorkflowOnAdd?: boolean;
-  boundWorkflows?: WorkflowListItem[];
   // 新增时的默认数据（用于子表单自动填充外键）
   defaultFormData?: Record<string, any>;
 }
@@ -203,16 +202,16 @@ const showStartWorkflowButton = computed(() => {
   return (
     props.mode === 'add' &&
     props.formType === 'workflow' &&
-    props.enableStartWorkflowOnAdd &&
-    props.boundWorkflows &&
-    props.boundWorkflows.length > 0
+    props.enableStartWorkflowOnAdd
   );
 });
 
-// 发起流程相关状态
-const workflowStarting = ref(false);
-const showWorkflowTitleDialog = ref(false);
-const workflowTitle = ref('');
+// 发起流程：工作流后端 API（startWorkflowApi / getWorkflowsByFormApi / WorkflowListItem）
+// 已随工作流模块移除。按"方向 A"保留「发起流程」按钮入口，点击给出友好提示，
+// 移除了依赖 boundWorkflows 的标题弹窗与 startWorkflowApi 调用。功能恢复作为独立任务：
+// 1. 实现工作流后端 API（getWorkflowsByFormApi / startWorkflowApi）与 WorkflowListItem 类型
+// 2. 恢复 boundWorkflows prop 传递 + 标题弹窗 + startWorkflowApi 调用（见 git 历史）
+// 3. 恢复 showStartWorkflowButton 的 boundWorkflows.length > 0 判断
 
 // 提交表单
 async function handleSubmit() {
@@ -282,70 +281,9 @@ async function handleSubmit() {
   }
 }
 
-// 点击发起流程按钮
+// 点击发起流程按钮（工作流后端未实现，给出友好提示）
 function handleStartWorkflowClick() {
-  // 生成默认标题
-  const workflow = props.boundWorkflows?.[0];
-  workflowTitle.value = workflow?.name || '';
-  showWorkflowTitleDialog.value = true;
-}
-
-// 确认发起流程
-async function confirmStartWorkflow() {
-  const workflow = props.boundWorkflows?.[0];
-  if (!workflow) return;
-
-  // 验证标题
-  if (!workflowTitle.value.trim()) {
-    ElMessage.warning($t('form-manager.listDesign.workflowTitleRequired'));
-    return;
-  }
-
-  // 表单验证
-  if (formRef.value) {
-    try {
-      await formRef.value.validate();
-    } catch {
-      ElMessage.warning('请检查表单填写是否正确');
-      return;
-    }
-  }
-
-  workflowStarting.value = true;
-  showWorkflowTitleDialog.value = false;
-
-  try {
-    const mainData = extractMainData(formConf.value.items);
-    const subTables = extractSubTables(formConf.value.items);
-
-    const payload = {
-      main: mainData,
-      sub_tables: Object.keys(subTables).length > 0 ? subTables : undefined,
-    };
-
-    // 发起流程
-    await startWorkflowApi({
-      workflow_code: workflow.code,
-      title: workflowTitle.value.trim(),
-      form_data: payload,
-    });
-
-    ElMessage.success($t('form-manager.listDesign.startWorkflowSuccess'));
-    emit('saved');
-    dialogVisible.value = false;
-  } catch (error: any) {
-    ElMessage.error(
-      error?.message || $t('form-manager.listDesign.startWorkflowFailed'),
-    );
-  } finally {
-    workflowStarting.value = false;
-  }
-}
-
-// 取消发起流程
-function cancelStartWorkflow() {
-  showWorkflowTitleDialog.value = false;
-  workflowTitle.value = '';
+  ElMessage.info($t('form-manager.listDesign.workflowDeveloping'));
 }
 </script>
 
@@ -415,7 +353,6 @@ function cancelStartWorkflow() {
         <ElButton
           v-if="showStartWorkflowButton"
           type="success"
-          :loading="workflowStarting"
           @click="handleStartWorkflowClick"
         >
           {{ $t('form-manager.listDesign.startWorkflow') }}
@@ -495,7 +432,6 @@ function cancelStartWorkflow() {
         <ElButton
           v-if="showStartWorkflowButton"
           type="success"
-          :loading="workflowStarting"
           @click="handleStartWorkflowClick"
         >
           {{ $t('form-manager.listDesign.startWorkflow') }}
@@ -511,39 +447,4 @@ function cancelStartWorkflow() {
       </div>
     </template>
   </ZqDrawer>
-
-  <!-- 发起流程标题输入对话框 -->
-  <ZqDialog
-    v-model="showWorkflowTitleDialog"
-    :title="$t('form-manager.listDesign.startWorkflow')"
-    width="500px"
-    :close-on-click-modal="false"
-    @close="cancelStartWorkflow"
-  >
-    <div class="py-4">
-      <div class="mb-2 text-sm text-[var(--el-text-color-regular)]">
-        {{ $t('form-manager.listDesign.workflowTitleLabel') }}
-      </div>
-      <ElInput
-        v-model="workflowTitle"
-        :placeholder="$t('form-manager.listDesign.workflowTitlePlaceholder')"
-        maxlength="200"
-        show-word-limit
-        clearable
-        @keyup.enter="confirmStartWorkflow"
-      />
-    </div>
-    <template #footer>
-      <ElButton @click="cancelStartWorkflow">
-        {{ $t('common.cancel') }}
-      </ElButton>
-      <ElButton
-        type="primary"
-        :loading="workflowStarting"
-        @click="confirmStartWorkflow"
-      >
-        {{ $t('common.confirm') }}
-      </ElButton>
-    </template>
-  </ZqDialog>
 </template>

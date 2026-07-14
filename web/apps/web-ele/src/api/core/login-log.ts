@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from './user';
+import type { PaginatedResponse } from './base-types';
 
 import { requestClient } from '#/api/request';
 

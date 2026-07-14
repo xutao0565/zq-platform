@@ -10,32 +10,9 @@ import { FuPage } from '#/components/fu-page';
 
 import DatabaseTree from './modules/database-tree.vue';
 import DetailPanel from './modules/detail-panel.vue';
+import type { TreeNode } from './types/tree-node';
 
 defineOptions({ name: 'DatabaseManager' });
-
-// 树节点类型
-export interface TreeNode {
-  id: string;
-  label: string;
-  type:
-    | 'connection'
-    | 'database'
-    | 'schema'
-    | 'table'
-    | 'tables-folder'
-    | 'view'
-    | 'views-folder';
-  children?: TreeNode[];
-  isLeaf?: boolean;
-  meta?: {
-    database?: string;
-    dbName?: string;
-    dbType?: string;
-    schema?: string;
-    table?: string;
-    view?: string;
-  };
-}
 
 // 选中的节点
 const selectedNode = ref<null | TreeNode>(null);

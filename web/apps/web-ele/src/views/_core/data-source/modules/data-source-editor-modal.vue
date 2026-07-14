@@ -148,6 +148,12 @@ const quickExamples = [
   '查询销售额前10的商品',
 ];
 
+// AI 生成 SQL：后端接口（aiGenerateSqlApi）已移除，按"方向 A"给出友好提示。
+// 恢复步骤：实现 AI 生成 SQL 接口，恢复 handleAiGenerate 调用并填充 aiResult。
+function handleAiGenerate() {
+  ElMessage.info($t('data-source.aiGenerateDeveloping'));
+}
+
 // SQL/API 配置 Tabs（参数定义放第一个）
 const configTabs = computed<ZqTabItem[]>(() => [
   { key: 'params', label: $t('data-source.paramDefinition'), icon: Settings },

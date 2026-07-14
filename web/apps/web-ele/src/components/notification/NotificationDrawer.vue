@@ -106,10 +106,6 @@ function formatChatTime(datetime?: string): string {
   return date.toLocaleDateString([], { month: '2-digit', day: '2-digit' });
 }
 
-function handleViewAll() {
-  emit('viewAll');
-}
-
 function handleMakeAll() {
   emit('makeAll');
 }

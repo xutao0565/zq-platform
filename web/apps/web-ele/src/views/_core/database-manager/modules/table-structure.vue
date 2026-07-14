@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TreeNode } from '../index.vue';
+import type { TreeNode } from '../types/tree-node';
 
 import type { TableStructure } from '#/api/core/database-manager';
 

@@ -40,7 +40,6 @@ const formType = ref<'normal' | 'workflow'>('normal');
 
 // 自动保存状态
 const autoSaveStatus = ref<'saved' | 'saving' | 'unsaved'>('saved');
-const autoSaveTimer = ref<null | ReturnType<typeof setTimeout>>(null);
 
 // 当前步骤
 const currentStep = ref(0);

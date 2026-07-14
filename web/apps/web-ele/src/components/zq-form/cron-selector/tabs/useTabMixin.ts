@@ -1,3 +1,5 @@
+import type { Ref } from 'vue';
+
 /**
  * 主要用于日和星期的互斥使用
  */
@@ -22,7 +24,7 @@ export interface UseTabOptions {
   valueLoop: { interval: number; start: number };
   valueWeek?: Record<string, any>;
   valueWork?: number;
-  disabled?: (() => boolean) | boolean;
+  disabled?: boolean | Ref<boolean>;
 }
 
 export interface UseTabProps {
@@ -45,7 +47,6 @@ export function useTabProps(options?: Partial<UseTabOptions>) {
       type: Boolean,
       default: false,
     },
-    ...options?.defaultValue,
   };
 }
 
@@ -155,21 +156,22 @@ export function useTabSetup(props: any, context: any, options: UseTabOptions) {
         type.value = TypeEnum.range;
         const values = value.split('-');
         if (values.length >= 2) {
-          valueRange.start = Number.parseInt(values[0]);
-          valueRange.end = Number.parseInt(values[1]);
+          valueRange.start = Number.parseInt(values[0] ?? '');
+          valueRange.end = Number.parseInt(values[1] ?? '');
         }
       } else if (value.includes('/')) {
         type.value = TypeEnum.loop;
         const values = value.split('/');
         if (values.length >= 2) {
-          valueLoop.start = value[0] === '*' ? 0 : Number.parseInt(values[0]);
-          valueLoop.interval = Number.parseInt(values[1]);
+          valueLoop.start =
+            value[0] === '*' ? 0 : Number.parseInt(values[0] ?? '');
+          valueLoop.interval = Number.parseInt(values[1] ?? '');
         }
       } else if (value.includes('W')) {
         type.value = TypeEnum.work;
         const values = value.split('W');
-        if (!values[0] && !isNaN(Number.parseInt(values[0]))) {
-          valueWork.value = Number.parseInt(values[0]);
+        if (!values[0] && !isNaN(Number.parseInt(values[0] ?? ''))) {
+          valueWork.value = Number.parseInt(values[0] ?? '');
         }
       } else if (value.includes('L')) {
         type.value = TypeEnum.last;

@@ -33,7 +33,7 @@ async function loadProvinces() {
   }
 }
 
-const fetchCities = async (params: any) => {
+const fetchCities = async (_params: any) => {
   const res = await RegionApi.getCities(selectedProvince.value || undefined);
   return {
     items: res,

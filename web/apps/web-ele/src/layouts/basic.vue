@@ -98,7 +98,6 @@ const menus = computed(() => [
   // },
 ]);
 
-const ZQ_PLATFORM_GITHUB_URL = 'https://github.com/jiangzhikj/zq-platform';
 const ZQ_PLATFORM_OFFICIAL_URL = 'https://zq-platform.com/';
 /** 双列仅第一列窄条展示时的短文案 */
 const ZQ_PLATFORM_BRAND_SHORT = 'ZQ Platform';

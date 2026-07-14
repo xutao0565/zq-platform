@@ -190,6 +190,7 @@
   "selectModel": "Select Model",
   "generating": "Generating...",
   "generateSql": "Generate SQL",
+  "aiGenerateDeveloping": "AI SQL generation is under development",
   "generationThought": "Generation Thought",
   "generatedSql": "Generated SQL",
   "paramSuggestions": "Parameter Suggestions",

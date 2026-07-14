@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from './base-types';
+
 import { requestClient } from '#/api/request';
 
 /**
@@ -26,7 +28,7 @@ export interface DemoCreateInput {
   is_active?: boolean;
 }
 
-export interface DemoUpdateInput extends Partial<DemoCreateInput> {}
+export type DemoUpdateInput = Partial<DemoCreateInput>;
 
 export interface DemoListParams {
   page?: number;
@@ -34,13 +36,6 @@ export interface DemoListParams {
   title?: string;
   status?: number;
   priority?: number;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page?: number;
-  pageSize?: number;
 }
 
 // ============ Demo API ============

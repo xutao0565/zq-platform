@@ -3,6 +3,7 @@
   "ssoConfig": "SSO Config",
   "notifyConfig": "Notification Config",
   "modelConfig": "Model Config",
+  "modelConfigDeveloping": "Model configuration is under development",
   "syncConfig": "Sync Config",
   "save": "Save",
   "reset": "Reset to Default",

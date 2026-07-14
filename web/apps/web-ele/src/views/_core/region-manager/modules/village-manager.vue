@@ -68,7 +68,7 @@ async function loadStreets() {
   }
 }
 
-const fetchVillages = async (params: any) => {
+const fetchVillages = async (_params: any) => {
   if (!selectedStreet.value) return { items: [], total: 0 };
   const res = await RegionApi.getVillages(selectedStreet.value);
   return { items: res, total: res.length };

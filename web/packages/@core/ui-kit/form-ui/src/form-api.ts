@@ -5,7 +5,7 @@ import type {
   ValidationOptions,
 } from 'vee-validate';
 
-import type { ComponentPublicInstance } from 'vue';
+import type { ComponentPublicInstance, Ref } from 'vue';
 
 import type { Recordable } from '@vben-core/typings';
 
@@ -594,3 +594,11 @@ export class FormApi {
     }
   }
 }
+
+// ExtendedFormApi 原定义在 types.ts，因依赖 FormApi（本文件）
+// 而 FormApi 又依赖 types.ts 的类型形成循环依赖，故移至本文件以打破循环。
+export type ExtendedFormApi = FormApi & {
+  useStore: <T = NoInfer<VbenFormProps>>(
+    selector?: (state: NoInfer<VbenFormProps>) => T,
+  ) => Readonly<Ref<T>>;
+};

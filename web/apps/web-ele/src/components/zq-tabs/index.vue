@@ -7,7 +7,7 @@ export interface ZqTabItem {
   icon?: Component;
 }
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     items: ZqTabItem[];
     modelValue?: string;

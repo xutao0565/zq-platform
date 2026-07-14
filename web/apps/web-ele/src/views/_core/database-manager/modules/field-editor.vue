@@ -155,26 +155,6 @@ function deleteField(index: number) {
   ElMessage.success($t('database-manager.fieldDeleted'));
 }
 
-// 上移字段
-function moveUp(index: number) {
-  if (index === 0) return;
-  const newFields = [...localFields.value];
-  const temp = newFields[index - 1];
-  newFields[index - 1] = newFields[index];
-  newFields[index] = temp;
-  localFields.value = newFields;
-}
-
-// 下移字段
-function moveDown(index: number) {
-  if (index === localFields.value.length - 1) return;
-  const newFields = [...localFields.value];
-  const temp = newFields[index];
-  newFields[index] = newFields[index + 1];
-  newFields[index + 1] = temp;
-  localFields.value = newFields;
-}
-
 // 检查类型是否需要长度
 function needsLength(type: string) {
   const typeInfo = dataTypes.value.find((t) => t.value === type);

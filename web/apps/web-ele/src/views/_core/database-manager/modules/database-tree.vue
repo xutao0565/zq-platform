@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TreeNode } from '../index.vue';
+import type { TreeNode } from '../types/tree-node';
 
 import { onMounted, ref } from 'vue';
 
@@ -38,7 +38,7 @@ interface Props {
   searchKeyword?: string;
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 const emit = defineEmits<{
   select: [node: TreeNode];
   'switch-tab': [tabName: string];
@@ -420,18 +420,6 @@ function handleExecuteSQL() {
   closeContextMenu();
 }
 
-// 导出数据
-function handleExport() {
-  ElMessage.info('导出功能开发中...');
-  closeContextMenu();
-}
-
-// 导入数据
-function handleImport() {
-  ElMessage.info('导入功能开发中...');
-  closeContextMenu();
-}
-
 // 创建Schema
 function handleCreateSchema() {
   if (contextMenuNode.value) {
@@ -515,7 +503,7 @@ async function handleCreateTableSuccess(tableName?: string) {
 
   // 刷新Tables文件夹节点
   if (contextMenuNode.value && treeRef.value) {
-    const { type, meta } = contextMenuNode.value;
+    const { type } = contextMenuNode.value;
 
     // 找到tables-folder节点
     let tablesFolderNode = null;
@@ -582,64 +570,12 @@ async function handleCreateTableSuccess(tableName?: string) {
   }
 }
 
-// 编辑
-function handleEdit() {
-  ElMessage.info('编辑功能开发中...');
-  closeContextMenu();
-}
-
-// 删除
-function handleDelete() {
-  ElMessage.info('删除功能开发中...');
-  closeContextMenu();
-}
-
 // 查询数据
 function handleQueryData() {
   if (contextMenuNode.value) {
     emit('select', contextMenuNode.value);
     // 通知父组件切换到数据Tab
     emit('switch-tab', 'data');
-  }
-  closeContextMenu();
-}
-
-// 生成DDL
-function handleGenerateDDL() {
-  if (contextMenuNode.value) {
-    const { meta } = contextMenuNode.value;
-    if (meta?.dbName && meta?.table) {
-      // 通知父组件显示DDL
-      emit('generate-ddl', {
-        dbName: meta.dbName,
-        database: meta.database,
-        schema: meta.schema,
-        table: meta.table,
-      });
-    }
-  }
-  closeContextMenu();
-}
-
-// 清空表数据
-function handleTruncateTable() {
-  if (contextMenuNode.value) {
-    ElMessageBox.confirm(
-      `确定要清空表 "${contextMenuNode.value.label}" 的所有数据吗？此操作不可恢复！`,
-      '警告',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-        confirmButtonClass: 'el-button--danger',
-      },
-    )
-      .then(() => {
-        ElMessage.info('清空表功能开发中...');
-      })
-      .catch(() => {
-        // 用户取消
-      });
   }
   closeContextMenu();
 }
@@ -688,50 +624,6 @@ function handleCreateView() {
   closeContextMenu();
 }
 
-// 导出所有表
-function handleExportAllTables() {
-  if (contextMenuNode.value) {
-    ElMessageBox.confirm(
-      '确定要导出当前Schema/Database下的所有表吗？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info',
-      },
-    )
-      .then(() => {
-        ElMessage.info('导出所有表功能开发中...');
-      })
-      .catch(() => {
-        // 用户取消
-      });
-  }
-  closeContextMenu();
-}
-
-// 导出所有视图
-function handleExportAllViews() {
-  if (contextMenuNode.value) {
-    ElMessageBox.confirm(
-      '确定要导出当前Schema/Database下的所有视图吗？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info',
-      },
-    )
-      .then(() => {
-        ElMessage.info('导出所有视图功能开发中...');
-      })
-      .catch(() => {
-        // 用户取消
-      });
-  }
-  closeContextMenu();
-}
-
 // 查看表统计
 function handleViewTableStats() {
   if (contextMenuNode.value) {
@@ -765,7 +657,15 @@ function handleRefreshAllMaterializedViews() {
 }
 
 // 获取右键菜单项
-function getContextMenuItems() {
+interface ContextMenuItem {
+  action: () => void;
+  danger?: boolean;
+  divided?: boolean;
+  icon: any;
+  label: string;
+}
+
+function getContextMenuItems(): ContextMenuItem[] {
   if (!contextMenuNode.value) return [];
 
   const { type } = contextMenuNode.value;
@@ -800,7 +700,7 @@ function getContextMenuItems() {
     // 检查数据库是否支持Schema（PostgreSQL和SQL Server）
     const supportsSchema = dbType === 'postgresql' || dbType === 'sqlserver';
 
-    const menuItems = [
+    const menuItems: ContextMenuItem[] = [
       {
         label: $t('database-manager.refreshDatabase'),
         icon: RefreshCw,
@@ -835,8 +735,6 @@ function getContextMenuItems() {
         icon: Play,
         action: handleExecuteSQL,
       },
-      // { label: '导出数据库', icon: Download, action: handleExport, divided: true },
-      // { label: '导入数据', icon: Upload, action: handleImport },
       {
         label: $t('database-manager.copyDatabaseName'),
         icon: Copy,
@@ -867,7 +765,6 @@ function getContextMenuItems() {
         action: handleCreateTable,
         divided: true,
       },
-      // { label: '导出Schema', icon: Download, action: handleExport },
       {
         label: $t('database-manager.copySchemaName'),
         icon: Copy,
@@ -891,7 +788,6 @@ function getContextMenuItems() {
         action: handleCreateTable,
         divided: true,
       },
-      // { label: '导出所有表', icon: Download, action: handleExportAllTables },
       {
         label: $t('database-manager.viewStatistics'),
         icon: Eye,
@@ -939,16 +835,12 @@ function getContextMenuItems() {
         action: handleQueryData,
         divided: true,
       },
-      // { label: '生成DDL', icon: FileText, action: handleGenerateDDL },
       {
         label: $t('database-manager.executeSql'),
         icon: Play,
         action: handleExecuteSQL,
         divided: true,
       },
-      // { label: '导出表数据', icon: Download, action: handleExport },
-      // { label: '导入数据', icon: Upload, action: handleImport },
-      // { label: '清空表数据', icon: Trash, action: handleTruncateTable, danger: true, divided: true },
       {
         label: $t('database-manager.copyTableName'),
         icon: Copy,
@@ -988,7 +880,6 @@ function getContextMenuItems() {
         action: handleExecuteSQL,
         divided: true,
       },
-      // { label: '导出视图数据', icon: Download, action: handleExport },
       {
         label: $t('database-manager.refreshView'),
         icon: RefreshCw,

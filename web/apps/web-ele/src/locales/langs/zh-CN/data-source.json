@@ -190,6 +190,7 @@
   "selectModel": "选择模型",
   "generating": "生成中...",
   "generateSql": "生成 SQL",
+  "aiGenerateDeveloping": "AI 生成 SQL 功能开发中，敬请期待",
   "generationThought": "生成思路",
   "generatedSql": "生成的 SQL",
   "paramSuggestions": "参数建议",
