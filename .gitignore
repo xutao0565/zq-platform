@@ -18,6 +18,7 @@ Desktop.ini
 *.sln
 .history
 .cursor/
+.qwen/
 
 # =========== Python / 后端 ===========
 # Byte-compiled
