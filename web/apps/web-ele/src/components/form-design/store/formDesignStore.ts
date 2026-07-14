@@ -1,11 +1,16 @@
+import type { FormItemSchema, TableConfig } from './types';
+
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { $t } from '@vben/locales';
 
 import { defineStore } from 'pinia';
-import { v4 as uuidv4 } from 'uuid';
 
-import type { FormItemSchema, TableConfig } from './types';
+import {
+  cloneComponent,
+  deleteItemFromList,
+  findItemAndList,
+} from './tree-utils';
 
 export type {
   AiFileType,
@@ -213,42 +218,9 @@ export const useFormDesignStore = defineStore('form-design', () => {
     return selectedIds.value.has(id);
   }
 
-  // 递归查找组件及其所在列表
-  function findItemAndList(
-    id: string,
-    items: FormItemSchema[] = formConf.value.items,
-  ): null | { index: number; item: FormItemSchema; list: FormItemSchema[] } {
-    const index = items.findIndex((item) => item.id === id);
-    if (index !== -1) {
-      return { item: items[index]!, list: items, index };
-    }
-
-    for (const item of items) {
-      if (item.columns) {
-        for (const col of item.columns) {
-          const found = findItemAndList(id, col.children);
-          if (found) return found;
-        }
-      }
-      if (item.items) {
-        for (const subItem of item.items) {
-          if (subItem.children) {
-            const found = findItemAndList(id, subItem.children);
-            if (found) return found;
-          }
-        }
-      }
-      if (item.children) {
-        const found = findItemAndList(id, item.children);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-
   // 移动组件（上移/下移）
   function moveItem(id: string, direction: 'down' | 'up') {
-    const found = findItemAndList(id);
+    const found = findItemAndList(id, formConf.value.items);
     if (!found) return;
 
     const { list, index } = found;
@@ -270,7 +242,7 @@ export const useFormDesignStore = defineStore('form-design', () => {
     }
 
     clipboard.value = targetIds
-      .map((id) => findItemAndList(id)?.item)
+      .map((id) => findItemAndList(id, formConf.value.items)?.item)
       .filter((item): item is FormItemSchema => !!item)
       .map((item) => cloneComponent(item));
   }
@@ -283,7 +255,7 @@ export const useFormDesignStore = defineStore('form-design', () => {
     const newItems = clipboard.value.map((item) => cloneComponent(item));
 
     if (activeId.value) {
-      const found = findItemAndList(activeId.value);
+      const found = findItemAndList(activeId.value, formConf.value.items);
       if (found) {
         found.list.splice(found.index + 1, 0, ...newItems);
         activeId.value = newItems[0]?.id ?? null;
@@ -315,80 +287,16 @@ export const useFormDesignStore = defineStore('form-design', () => {
 
   // 更新组件标签
   function updateItemLabel(id: string, label: string) {
-    const found = findItemAndList(id);
+    const found = findItemAndList(id, formConf.value.items);
     if (found) {
       found.item.label = label;
     }
-  }
-
-  // 递归查找并删除
-  function deleteItemFromList(items: FormItemSchema[], id: string): boolean {
-    const index = items.findIndex((item) => item.id === id);
-    if (index !== -1) {
-      items.splice(index, 1);
-      return true;
-    }
-
-    for (const item of items) {
-      if (item.columns) {
-        for (const col of item.columns) {
-          if (deleteItemFromList(col.children, id)) {
-            return true;
-          }
-        }
-      }
-      if (item.items) {
-        for (const subItem of item.items) {
-          if (subItem.children && deleteItemFromList(subItem.children, id)) {
-            return true;
-          }
-        }
-      }
-      if (item.children && deleteItemFromList(item.children, id)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   function deleteItem(id: string) {
     if (deleteItemFromList(formConf.value.items, id) && activeId.value === id) {
       activeId.value = null;
     }
-  }
-
-  function cloneComponent(origin: any) {
-    const clone = JSON.parse(JSON.stringify(origin));
-
-    function generateIds(item: any) {
-      const id = uuidv4().replaceAll('-', '');
-      item.id = id;
-      // 只有当 field 不存在或为空时才生成默认值，保留已设置的字段名
-      if (!item.field) {
-        item.field = `field_${id.slice(0, 8)}`;
-      }
-
-      if (item.columns) {
-        item.columns.forEach((col: any) => {
-          col.children = col.children.map((child: any) => generateIds(child));
-        });
-      }
-      if (item.items) {
-        item.items.forEach((subItem: any) => {
-          if (subItem.children) {
-            subItem.children = subItem.children.map((child: any) =>
-              generateIds(child),
-            );
-          }
-        });
-      }
-      if (item.children) {
-        item.children = item.children.map((child: any) => generateIds(child));
-      }
-      return item;
-    }
-
-    return generateIds(clone);
   }
 
   // 添加组件到画布末尾
