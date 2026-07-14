@@ -904,3 +904,96 @@ Phase 3 路线图包含大文件拆分（P0）、状态管理拆分（P1）、an
 | **P2** | any 类型清理（~1196 处） | 待开始 | 20-30 小时 |
 | **P2** | form-design / dashboard-design 公共组件提取 | 待开始 | 8-12 小时 |
 
+
+
+---
+
+## 后续待办（Phase 3 路线图）
+
+> 更新时间: 2026-07-14
+> 状态: P1 完成，P0 部分完成，剩余任务待执行
+
+### 已完成
+
+#### Phase 3 P1 状态管理拆分 ✅
+
+| 文件 | 改动前 | 改动后 | 减少 | Commit |
+|---|---|---|---|---|
+| formDesignStore | 785 行 | 592 行 | -25% | `d08cde1` |
+| dashboardDesignStore | 1718 行 | 436 行 | -75% | `0613f27` |
+| **累计** | **2503 行** | **1028 行** | **-59%** | - |
+
+**提取内容**：
+- formDesignStore: 类型定义提取到 `store/types.ts`（211 行）
+- dashboardDesignStore: 类型 + 材料函数提取到 `store/types.ts`（165 行）+ `store/materials.ts`（1131 行）
+
+#### Phase 3 P0 部分完成 ✅
+
+| 文件 | 改动前 | 改动后 | 减少 | Commit |
+|---|---|---|---|---|
+| PreviewItem | 3290 行 | 3120 行 | -5% | `9fd5064` |
+
+**提取内容**：
+- 公式计算逻辑提取到 `composables/use-formula-calculator.ts`（189 行）
+- 5 个函数 + 3 个正则：computeAggregate, parseDateValue, computeDateDiff, evaluateFormulaExpr, collectFormulaDeps
+
+### 待执行任务
+
+#### P0 大文件拆分（高优先级，高风险）
+
+| 任务 | 当前行数 | 预估工作量 | 风险 | 拆分建议 |
+|---|---|---|---|---|
+| **form-design AttributePanel** | 6358 行 | 16-20 小时 | 高 | 按组件类型拆分：BasicConfig, TextProps, NumberProps, SelectProps, DateProps, FileProps, RichTextProps, AiOcrConfig, TableSelectorConfig, ValidationConfig, DataSourceConfig, ConditionConfig, CommonPropsConfig；提取 composables：useAttributePanel, useDictLoader, useDataSourceLoader, useFormLoader, useFormulaHelper, useValidationHelper |
+| **dashboard-design AttributePanel** | 6415 行 | 16-20 小时 | 高 | 按 widget 类型拆分：ChartConfig, FilterConfig, CardConfig, TableConfig, MediaConfig；提取 composables：useAttributePanel, useWidgetConfig, useStyleConfig, useDataSourceConfig；公共组件：ConfigSection, ConfigItem |
+
+**风险点**：
+- 大文件状态管理复杂（props 传递、事件处理、数据流）
+- 拆分可能引入运行时 bug
+- 需要大量测试验证
+
+**建议执行顺序**：
+1. 先拆分 dashboard-design AttributePanel（结构更清晰，widget 类型独立）
+2. 再拆分 form-design AttributePanel（字段类型多，依赖复杂）
+3. 每个文件拆分后跑完整测试 + 手动验证
+
+#### P1 Store actions 拆分（中优先级）
+
+| 任务 | 当前状态 | 预估工作量 | 拆分建议 |
+|---|---|---|---|
+| dashboardDesignStore actions | Store 主体 436 行 | 6-8 小时 | 提取 `actions/widget-actions.ts`（widget 增删改）、`actions/config-actions.ts`（配置导入导出）、`actions/history-actions.ts`（撤销重做） |
+| formDesignStore actions | Store 主体 592 行 | 4-6 小时 | 提取 `actions/field-actions.ts`（字段增删改）、`actions/form-actions.ts`（表单操作）、`actions/validation-actions.ts`（校验规则） |
+
+#### P2 渐进式优化（低优先级，低风险）
+
+| 任务 | 当前状态 | 预估工作量 | 说明 |
+|---|---|---|---|
+| **any 类型清理** | ~1196 处 any | 20-30 小时 | 渐进式：每次处理一个模块（API 响应类型、事件处理、第三方库集成、动态数据） |
+| **公共组件提取** | form-design + dashboard-design | 8-12 小时 | 提取 AttributePanelFramework, DataSourceConfigPanel, StyleConfigPanel, ConfigSection, useDataSourceLoader（预计省 ~1450 行） |
+| **MobileFormPreview 拆分** | 1490 行 | 4-6 小时 | 拆分为布局、渲染、交互 |
+| **FormItemWrapper 简化** | 1186 行 | 3-4 小时 | 提取校验、标签、帮助文本 |
+| **MaterialPanel 逻辑提取** | 1107 行 | 3-4 小时 | 提取分类、搜索、拖拽 |
+
+### 执行建议
+
+**优先级排序**：
+1. **P0 AttributePanel × 2**（影响最大，但风险高，需 2-3 个会话）
+2. **P1 Store actions**（中等风险，可渐进式）
+3. **P2 any 类型清理**（低风险，长期任务）
+
+**单次会话目标**：
+- P0 AttributePanel 拆分：单次只能完成 1 个文件（6000+ 行需要完整 16-20 小时）
+- P1 Store actions：单次可完成 1 个 store
+- P2 any 类型清理：单次可处理 50-100 处
+
+**风险缓解**：
+- 每次拆分后跑完整测试（typecheck + test:unit + build）
+- 手动验证核心功能（设计器拖拽、属性配置、预览）
+- 保守方案优先：先提取 composables，再拆组件
+- 保留 re-export 保持向后兼容
+
+### 相关文档
+
+- `code-quality-review-phase2.md` - Phase 2 重点模块深审（拆分建议）
+- `code-quality-review-phase3-summary.md` - Phase 3 总结与路线图
+- `phase1-fix-report.md` - 第 1-8 次修复记录（TS 错误清零 + Phase 3 P1）
+
